@@ -1,7 +1,7 @@
 {
-  "name": "MitFahr",
+  "name": "MitFahr.io",
   "short_name": "MitFahr",
-  "description": "MitFahr — eigene App.",
+  "description": "MitFahr.io — eigene App.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e1211",
@@ -31,6 +31,5 @@
       "sizes": "180x180",
       "type": "image/png"
     }
-  ],
-  "_hinweis": "Akzent dieser App: #93a7ae — steht in kit/paletten.json"
+  ]
 }
