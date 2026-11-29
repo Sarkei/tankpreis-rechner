@@ -1,7 +1,7 @@
 {
   "name": "mitfahr",
   "productName": "MitFahr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MitFahr als Windows-Anwendung",
   "main": "main.js",
   "author": {
@@ -11,6 +11,9 @@
   "private": true,
   "scripts": {
     "start": "electron ."
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -45,6 +48,13 @@
       ],
       "icon": "icon.png"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Sarkei",
+        "repo": "tankpreis-rechner"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "perMachine": false,
