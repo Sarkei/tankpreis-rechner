@@ -27,6 +27,15 @@ export interface SessionPayload {
 
 export interface AuthRequest extends Request {
   user?: UserRow;
+  /**
+   * Kurzform für `user?.id`.
+   *
+   * Die Routen (`groupRoutes`, `tripRoutes`, …) lesen die Kennung als
+   * `req.userId`; der Wert wird in `attachUser` gesetzt. Früher fehlte die
+   * Eigenschaft an diesem Typ — der Typprüfstand meldete 60 Fehler, gebaut
+   * wurde trotzdem, weil esbuild nur übersetzt und nicht prüft.
+   */
+  userId?: number;
 }
 
 function parseCookies(header: string | undefined): Record<string, string> {
@@ -95,7 +104,10 @@ export async function attachUser(req: AuthRequest, _res: Response, next: NextFun
     return;
   }
   const user = await findUserById(session.sub);
-  if (user && user.is_active) req.user = user;
+  if (user && user.is_active) {
+    req.user = user;
+    req.userId = user.id;
+  }
   next();
 }
 

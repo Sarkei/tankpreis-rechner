@@ -25,6 +25,54 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
   return data as T;
 }
 
+/**
+ * Merker, ob dieses Gerät angemeldet ist.
+ *
+ * **Kein Token, kein Geheimnis.** Die Sitzung liegt in einem HttpOnly-Cookie
+ * (`mitfahr_session`) und ist für JavaScript absichtlich unsichtbar — so kann
+ * ein eingeschleustes Skript sie nicht stehlen. Hier wird nur gemerkt, ob es
+ * sich lohnt, beim Start `/api/state` zu fragen; die eigentliche Prüfung macht
+ * immer der Server.
+ */
+const MERKER = "mitfahr.angemeldet";
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem(MERKER);
+  } catch {
+    return null;
+  }
+}
+
+export function setToken(_wert?: string): void {
+  try {
+    localStorage.setItem(MERKER, "1");
+  } catch {
+    /* kein localStorage (privater Modus) — dann fragt der Server */
+  }
+}
+
+export function clearToken(): void {
+  try {
+    localStorage.removeItem(MERKER);
+  } catch {
+    /* siehe oben */
+  }
+}
+
+/**
+ * Allgemeiner Aufruf für Komponenten, die keinen eigenen Eintrag im `api`-Objekt
+ * brauchen (etwa `/api/debts` oder gruppenbezogene Pfade).
+ *
+ * Eigentlich heißt die Funktion intern `request`; `apiCall` ist der Name, unter
+ * dem sie in den Komponenten importiert wird. Ohne diesen Export schlug der
+ * Typprüfstand mit "has no exported member 'apiCall'" fehl, gebaut hat es
+ * trotzdem — weil Vite ungeprüft bündelt. Genau solche Lücken soll `tsc` finden.
+ */
+export function apiCall<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  return request<T>(path, init);
+}
+
 export interface Place {
   label: string;
   lat: number;
