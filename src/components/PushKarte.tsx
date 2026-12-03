@@ -8,7 +8,6 @@
  * installiert wurde (ab iOS 16.4). Safari im normalen Tab kann kein Push
  * empfangen; das erkennt die Karte und sagt es klar, statt still zu scheitern.
  *
- * Die Karte ist bewusst unabhängig von Pushover — beides kann parallel laufen.
  */
 
 import { useEffect, useState } from 'react';

@@ -37,7 +37,6 @@ import {
   toMe,
   verifyResetCode,
 } from "./src/lib/server/users.ts";
-import { pushoverRouter } from "./server/pushover-route";
 import { pushRouter, sendePushAnNutzer } from "./server/push-route";
 import { benachrichtigungsRouter, benachrichtige } from "./server/benachrichtigungen";
 
@@ -273,24 +272,8 @@ async function startServer() {
   // Ab hier ist alles geschützt
 
   /*
-   * Pushover: Zugang hinterlegen, testen, trennen.
-   * Die Nutzerkennung ist hier die Person-ID.
-   */
-  app.use(
-    "/api/integrations/pushover",
-    requireAuth,
-    pushoverRouter(pool as never, (req) => {
-      const r = req as { user?: { person_id?: number } };
-      return r.user?.person_id ?? null;
-    }, {
-      titel: "MitFahr.io",
-      text: "Wenn du das siehst, funktionieren deine Benachrichtigungen.",
-    }),
-  );
-
-  /*
    * Web Push: Gerät anmelden, abmelden, testen.
-   * Läuft parallel zu Pushover.
+   * Einziger Benachrichtigungsweg — kein Drittanbieter dazwischen.
    */
   app.use(
     "/api/push",
