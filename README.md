@@ -4,6 +4,8 @@ Eine Seite, zwei Tabs. Jeder legt ein Konto an, trägt seine Fahrten ein, und un
 „Zahlungen" steht in einer Matrix, wer wem wie viel schuldet. Den Spritpreis holt die
 App automatisch von clever-tanken.de (Daten der MTS-K).
 
+**Stack:** React + Vite + Express + SQLite + clever-tanken.de · **Live:** tankpreis-rechner.nas-timgreen.com
+
 ## Was die App macht
 
 - **Konten**: Registrierung mit Vorname, Nachname, E-Mail und Passwort (mind. 8 Zeichen,
