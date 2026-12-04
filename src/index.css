@@ -713,3 +713,109 @@
   .app-table thead th { padding: 7px 5px; font-size: 8.5px; }
   .app-table tbody td { padding: 8px 5px; }
 }
+
+/* ------------------------------------------------------------------
+   Leerzustand der Fahrtenliste
+   Vorher stand hier nur "Noch keine Fahrten eingetragen." in einer Karte —
+   das erklärte nichts und bot keinen Weg weiter. Jetzt: Zeichen, Satz,
+   drei Schritte, und die Aktion steht direkt daneben im Kopf.
+   ------------------------------------------------------------------ */
+
+.leer-fahrten {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 34px 20px 30px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  text-align: center;
+}
+
+.leer-fahrten__zeichen {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.leer-fahrten__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.leer-fahrten__text {
+  margin: 0;
+  max-width: 42ch;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.leer-fahrten__schritte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  margin-top: 4px;
+}
+
+.leer-fahrten__schritte span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: .74rem;
+  color: var(--muted);
+}
+
+.leer-fahrten__schritte b {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Hinweis, wenn Filter alles ausblenden */
+.leer-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.leer-filter__text { margin: 0; font-size: .86rem; color: var(--muted); }
+
+.leer-filter__reset {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.leer-filter__reset:hover { border-color: var(--accent); color: var(--accent); }

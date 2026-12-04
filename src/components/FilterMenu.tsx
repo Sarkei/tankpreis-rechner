@@ -31,7 +31,7 @@ export function FilterMenu({
         type="button"
         onClick={() => setOpen((current) => !current)}
         className={
-          "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors " +
+          "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors " +
           (active
             ? "bg-accent/20 text-accent-ink ring-1 ring-accent/50"
             : "text-muted hover:bg-surface-2 hover:text-ink")

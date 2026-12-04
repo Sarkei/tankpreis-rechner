@@ -323,8 +323,18 @@ export default function App() {
           )}
 
           {visibleTrips.length === 0 && trips.length > 0 && (driverFilter !== null || passengerFilter !== null) ? (
-            <div className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
-              Keine Fahrt passt zu diesen Filtern.
+            <div className="leer-filter">
+              <p className="leer-filter__text">Keine Fahrt passt zu diesen Filtern.</p>
+              <button
+                type="button"
+                className="leer-filter__reset"
+                onClick={() => {
+                  setDriverFilter(null);
+                  setPassengerFilter(null);
+                }}
+              >
+                Filter zurücksetzen
+              </button>
             </div>
           ) : (
             <TripList

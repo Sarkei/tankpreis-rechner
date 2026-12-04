@@ -146,6 +146,18 @@ export function TripDialog({
     );
   }
 
+  /**
+   * Was fehlt noch? Ein deaktivierter Knopf ohne Begründung ist eine Sackgasse:
+   * man sieht nicht, welches Feld den Abschluss verhindert. Die Liste steht
+   * direkt über dem Knopf, damit die Ursache sichtbar ist.
+   */
+  const fehlt: string[] = [];
+  if (!price) fehlt.push("Tankpreis (kommt gleich automatisch)");
+  if (!activeDriverId) fehlt.push("Fahrer");
+  if (direction !== "RUECK" && !(kmValue > 0)) fehlt.push("Kilometer für die Hinfahrt");
+  if (direction !== "HIN" && !(kmReturnValue > 0)) fehlt.push("Kilometer für die Rückfahrt");
+  if (passengerIds.length === 0) fehlt.push("mindestens ein Mitfahrer");
+
   return (
     <Modal
       open={open}
@@ -153,6 +165,9 @@ export function TripDialog({
       title="Fahrt eintragen"
       footer={
         <>
+          {!canSubmit && fehlt.length > 0 && (
+            <p className="mr-auto text-xs text-muted">Es fehlt noch: {fehlt.join(" · ")}</p>
+          )}
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             Abbrechen
           </Button>
@@ -211,7 +226,7 @@ export function TripDialog({
                 <button
                   type="button"
                   onClick={() => setFrom({ ...me.home! })}
-                  className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-1 text-xs text-ink hover:bg-surface-3"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-surface-2 px-3 text-xs font-medium text-ink hover:bg-surface-3"
                 >
                   <Home className="h-3 w-3" /> Zuhause übernehmen
                 </button>
@@ -228,7 +243,7 @@ export function TripDialog({
                 <button
                   type="button"
                   onClick={() => setTo({ ...me.home! })}
-                  className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-1 text-xs text-ink hover:bg-surface-3"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-surface-2 px-3 text-xs font-medium text-ink hover:bg-surface-3"
                 >
                   <Home className="h-3 w-3" /> Zuhause als Ziel
                 </button>
@@ -299,7 +314,7 @@ export function TripDialog({
                       type="button"
                       onClick={() => togglePassenger(person.id)}
                       className={
-                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors " +
+                        "inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors " +
                         (active
                           ? "border-accent bg-accent/20 text-accent-ink"
                           : "border-line-strong bg-surface-2 text-ink hover:border-line-strong")

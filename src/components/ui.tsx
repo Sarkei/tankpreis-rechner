@@ -87,7 +87,7 @@ export function Modal({
           <button
             onClick={onClose}
             aria-label="Schließen"
-            className="rounded-lg p-1 text-muted hover:bg-surface-2 hover:text-ink"
+            className="grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
           >
             <X className="h-5 w-5" />
           </button>
@@ -118,7 +118,7 @@ export function Segmented<T extends string>({
           type="button"
           onClick={() => onChange(option.value)}
           className={clsx(
-            "rounded-lg px-2 py-2 text-sm font-medium transition-colors",
+            "min-h-[44px] rounded-lg px-2 text-sm font-medium transition-colors",
             value === option.value
               ? "bg-accent text-on-accent"
               : "text-muted hover:bg-surface-2 hover:text-ink"

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ArrowRight, Car, MapPin, Trash2, Users } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Car, MapPin, Route, Trash2, Users } from "lucide-react";
 import type { Trip } from "../lib/calc.ts";
 import { dayLabel, eur, kmLabel } from "../lib/format.ts";
 import { Card } from "./ui.tsx";
@@ -32,9 +32,21 @@ export function TripList({
 }) {
   if (trips.length === 0) {
     return (
-      <Card className="p-5">
-        <p className="text-sm text-muted">Noch keine Fahrten eingetragen.</p>
-      </Card>
+      <div className="leer-fahrten">
+        <span className="leer-fahrten__zeichen" aria-hidden="true">
+          <Route className="h-7 w-7" />
+        </span>
+        <h3 className="leer-fahrten__titel">Bereit für die erste Fahrt?</h3>
+        <p className="leer-fahrten__text">
+          Trag eine Fahrt ein — Datum, Fahrer und Mitfahrer. Den Rest rechnet MitFahr: Kilometer ×
+          Verbrauch × tagesaktueller Tankpreis.
+        </p>
+        <div className="leer-fahrten__schritte">
+          <span><b>1</b> Fahrt eintragen</span>
+          <span><b>2</b> Tankpreis kommt automatisch</span>
+          <span><b>3</b> Kosten stehen in der Schuldenliste</span>
+        </div>
+      </div>
     );
   }
 
