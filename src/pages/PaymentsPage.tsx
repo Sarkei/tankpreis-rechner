@@ -93,7 +93,7 @@ export default function PaymentsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-zinc-100">Schulden & Zahlungen</h1>
+        <h1 className="text-xl font-bold text-ink">Schulden & Zahlungen</h1>
         {isDriver && selectedGroupId && (
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" icon={<Download className="w-3.5 h-3.5" />}
@@ -111,7 +111,7 @@ export default function PaymentsPage() {
           {/* My debts (as passenger) */}
           {myDebts.length > 0 && (
             <div>
-              <h2 className="text-sm font-medium text-zinc-400 mb-3">Meine Schulden</h2>
+              <h2 className="text-sm font-medium text-muted mb-3">Meine Schulden</h2>
               <div className="space-y-3">
                 {myDebts.map((d) => (
                   <DebtPayCard key={d.id} debt={d} onUpdated={refreshDebts} />
@@ -123,16 +123,16 @@ export default function PaymentsPage() {
           {/* Credits (as driver) */}
           {myCredits.length > 0 && (
             <div>
-              <h2 className="text-sm font-medium text-zinc-400 mb-3">Ausstehende Forderungen</h2>
+              <h2 className="text-sm font-medium text-muted mb-3">Ausstehende Forderungen</h2>
               <div className="space-y-2">
                 {myCredits.map((d) => (
                   <Card key={d.id} className="flex items-center gap-3">
                     <Avatar name={`${d.debtor.firstName} ${d.debtor.lastName}`} />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-zinc-200">{d.debtor.firstName} {d.debtor.lastName}</p>
-                      <p className="text-xs text-zinc-500">{d.groupName}</p>
+                      <p className="font-medium text-ink">{d.debtor.firstName} {d.debtor.lastName}</p>
+                      <p className="text-xs text-muted">{d.groupName}</p>
                     </div>
-                    <p className="text-lg font-bold text-green-400">{formatEuro(d.openAmount)}</p>
+                    <p className="text-lg font-bold text-success">{formatEuro(d.openAmount)}</p>
                   </Card>
                 ))}
               </div>
@@ -150,11 +150,11 @@ export default function PaymentsPage() {
                   <Card key={p.id} className="border-yellow-800/50 bg-yellow-900/5 space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-zinc-200">
+                        <p className="font-medium text-ink">
                           {p.payer.firstName} {p.payer.lastName}
                         </p>
-                        {p.note && <p className="text-xs text-zinc-500">Notiz: {p.note}</p>}
-                        {p.reportedAt && <p className="text-xs text-zinc-500">{formatDate(p.reportedAt)}</p>}
+                        {p.note && <p className="text-xs text-muted">Notiz: {p.note}</p>}
+                        {p.reportedAt && <p className="text-xs text-muted">{formatDate(p.reportedAt)}</p>}
                       </div>
                       <p className="text-xl font-bold text-yellow-400">{formatEuro(p.amount)}</p>
                     </div>
@@ -174,13 +174,13 @@ export default function PaymentsPage() {
           {groups.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-medium text-zinc-400">Zahlungshistorie</h2>
+                <h2 className="text-sm font-medium text-muted">Zahlungshistorie</h2>
                 {groups.length > 1 && (
                   <div className="flex gap-1 overflow-x-auto">
                     {groups.map((g) => (
                       <button key={g.id} onClick={() => setSelectedGroupId(g.id)}
                         className={clsx("px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
-                          selectedGroupId === g.id ? "bg-blue-600 text-white" : "bg-zinc-800 text-zinc-400")}>
+                          selectedGroupId === g.id ? "bg-accent text-on-accent" : "bg-surface-2 text-muted")}>
                         {g.name}
                       </button>
                     ))}
@@ -189,19 +189,19 @@ export default function PaymentsPage() {
               </div>
               <div className="space-y-2">
                 {payments.length === 0 ? (
-                  <p className="text-zinc-500 text-sm text-center py-4">Keine Zahlungen</p>
+                  <p className="text-muted text-sm text-center py-4">Keine Zahlungen</p>
                 ) : (
                   payments.map((p) => (
                     <Card key={p.id} className="flex items-center gap-3">
                       <Avatar name={`${p.payer.firstName} ${p.payer.lastName}`} size="sm" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-zinc-200">
+                        <p className="text-sm text-ink">
                           {p.payer.firstName} → {p.receiver.firstName}
                         </p>
-                        <p className="text-xs text-zinc-500">{formatDate(p.createdAt)}</p>
+                        <p className="text-xs text-muted">{formatDate(p.createdAt)}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-medium text-zinc-200">{formatEuro(p.amount)}</p>
+                        <p className="font-medium text-ink">{formatEuro(p.amount)}</p>
                         <Badge variant={STATUS_CONFIG[p.status].variant}>{STATUS_CONFIG[p.status].label}</Badge>
                       </div>
                     </Card>

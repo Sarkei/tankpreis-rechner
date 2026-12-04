@@ -17,9 +17,9 @@ const FUEL_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLORS = {
-  green: "border-green-800/50 bg-green-900/10",
+  green: "border-success/40/50 bg-success-soft/10",
   yellow: "border-yellow-800/50 bg-yellow-900/10",
-  red: "border-red-800/50 bg-red-900/10",
+  red: "border-danger/40 bg-danger-soft/10",
   none: "",
 };
 
@@ -100,7 +100,7 @@ export default function VehiclesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h1 className="text-xl sm:text-2xl font-bold text-zinc-100">Meine Fahrzeuge</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-ink">Meine Fahrzeuge</h1>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" icon={<Fuel className="w-3.5 h-3.5" />}
             onClick={async () => {
@@ -135,15 +135,15 @@ export default function VehiclesPage() {
               <Card key={v.id} className={clsx("space-y-3", STATUS_COLORS[status])}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-zinc-800 rounded-xl flex items-center justify-center shrink-0">
-                      <Car className="w-5 h-5 text-blue-400" />
+                    <div className="w-10 h-10 bg-surface-2 rounded-xl flex items-center justify-center shrink-0">
+                      <Car className="w-5 h-5 text-accent" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold text-zinc-100">{v.name}</p>
+                        <p className="font-semibold text-ink">{v.name}</p>
                         {v.isDefault && <Badge variant="info">Standard</Badge>}
                       </div>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-muted">
                         {FUEL_LABELS[v.fuelType]} · {v.consumptionPer100km} {v.fuelType === "ELEKTRO" ? "kWh" : "L"}/100km
                         {v.licensePlate && ` · ${v.licensePlate}`}
                       </p>
@@ -152,14 +152,14 @@ export default function VehiclesPage() {
                   <div className="flex gap-1 shrink-0">
                     <button
                       onClick={() => { setEditVehicle(v); setShowForm(true); }}
-                      className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800"
+                      className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-2"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => deleteVehicle(v.id)}
                       disabled={deletingId === v.id}
-                      className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-zinc-800"
+                      className="p-1.5 rounded-lg text-muted hover:text-danger hover:bg-surface-2"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -167,18 +167,18 @@ export default function VehiclesPage() {
                 </div>
 
                 {/* Fuel price */}
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
+                <div className="flex items-center justify-between pt-2 border-t border-line">
                   <div className="flex items-center gap-2">
-                    <Droplets className={clsx("w-4 h-4", status === "green" ? "text-green-400" : status === "yellow" ? "text-yellow-400" : status === "red" ? "text-red-400" : "text-zinc-600")} />
+                    <Droplets className={clsx("w-4 h-4", status === "green" ? "text-success" : status === "yellow" ? "text-yellow-400" : status === "red" ? "text-danger" : "text-muted")} />
                     <div>
-                      <p className="text-sm text-zinc-300">
+                      <p className="text-sm text-ink">
                         {v.currentFuelPrice ? `${v.currentFuelPrice.toFixed(3)} €/L` : "Preis nicht gesetzt"}
                         {v.autoFuelPrice !== false && (
-                          <span className="text-xs text-blue-400 ml-1">· Auto</span>
+                          <span className="text-xs text-accent ml-1">· Auto</span>
                         )}
                       </p>
                       {v.fuelPriceUpdatedAt && (
-                        <p className="text-xs text-zinc-500">{formatDate(v.fuelPriceUpdatedAt)}</p>
+                        <p className="text-xs text-muted">{formatDate(v.fuelPriceUpdatedAt)}</p>
                       )}
                     </div>
                   </div>
@@ -225,8 +225,8 @@ export default function VehiclesPage() {
       >
         <div className="space-y-4">
           {/* Add entry */}
-          <div className="bg-zinc-800/50 rounded-xl p-4 space-y-3">
-            <p className="text-sm font-medium text-zinc-300">Neuer Tankvorgang</p>
+          <div className="bg-surface-2/50 rounded-xl p-4 space-y-3">
+            <p className="text-sm font-medium text-ink">Neuer Tankvorgang</p>
             <div className="grid grid-cols-2 gap-3">
               <Input label="Datum" type="date" value={fuelForm.date}
                 onChange={(e) => setFuelForm((p) => ({ ...p, date: e.target.value }))} />
@@ -248,20 +248,20 @@ export default function VehiclesPage() {
 
           {/* History */}
           <div>
-            <p className="text-sm font-medium text-zinc-400 mb-2">Verlauf</p>
+            <p className="text-sm font-medium text-muted mb-2">Verlauf</p>
             {fuelLogLoading ? (
-              <p className="text-zinc-500 text-sm text-center py-4">Lädt…</p>
+              <p className="text-muted text-sm text-center py-4">Lädt…</p>
             ) : fuelLogs.length === 0 ? (
-              <p className="text-zinc-500 text-sm text-center py-4">Noch keine Einträge</p>
+              <p className="text-muted text-sm text-center py-4">Noch keine Einträge</p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {fuelLogs.map((log) => (
-                  <div key={log.id} className="flex items-center justify-between bg-zinc-800/50 rounded-lg px-3 py-2">
+                  <div key={log.id} className="flex items-center justify-between bg-surface-2/50 rounded-lg px-3 py-2">
                     <div>
-                      <p className="text-sm text-zinc-300">{formatDate(log.date)}</p>
-                      <p className="text-xs text-zinc-500">{log.liters.toFixed(2)} L · {log.pricePerLiter.toFixed(3)} €/L</p>
+                      <p className="text-sm text-ink">{formatDate(log.date)}</p>
+                      <p className="text-xs text-muted">{log.liters.toFixed(2)} L · {log.pricePerLiter.toFixed(3)} €/L</p>
                     </div>
-                    <p className="text-sm font-medium text-zinc-200">{log.totalCost.toFixed(2)} €</p>
+                    <p className="text-sm font-medium text-ink">{log.totalCost.toFixed(2)} €</p>
                   </div>
                 ))}
               </div>
@@ -363,13 +363,13 @@ function VehicleFormModal({
           disabled={form.autoFuelPrice}
           onChange={(e) => setForm((p) => ({ ...p, currentFuelPrice: e.target.value }))}
           hint={form.autoFuelPrice ? "Wird täglich automatisch aktualisiert" : "Manueller Preis"} />
-        <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-zinc-700 bg-zinc-800/50">
+        <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-line-strong bg-surface-2/50">
           <input type="checkbox" checked={form.autoFuelPrice}
             onChange={(e) => setForm((p) => ({ ...p, autoFuelPrice: e.target.checked }))}
-            className="w-5 h-5 rounded border-zinc-600 bg-zinc-800 text-blue-600 shrink-0" />
+            className="w-5 h-5 rounded border-line-strong bg-surface-2 text-accent shrink-0" />
           <div>
-            <span className="text-sm text-zinc-200 font-medium">Automatischer Tankpreis</span>
-            <p className="text-xs text-zinc-500">Täglich via Tankerkoenig (PLZ in Einstellungen oder unten)</p>
+            <span className="text-sm text-ink font-medium">Automatischer Tankpreis</span>
+            <p className="text-xs text-muted">Täglich via Tankerkoenig (PLZ in Einstellungen oder unten)</p>
           </div>
         </label>
         {form.autoFuelPrice && (
@@ -382,8 +382,8 @@ function VehicleFormModal({
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={form.isDefault}
             onChange={(e) => setForm((p) => ({ ...p, isDefault: e.target.checked }))}
-            className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-blue-600" />
-          <span className="text-sm text-zinc-400">Als Standardfahrzeug</span>
+            className="w-4 h-4 rounded border-line-strong bg-surface-2 text-accent" />
+          <span className="text-sm text-muted">Als Standardfahrzeug</span>
         </label>
         <div className="flex gap-2 pt-2">
           <Button type="button" variant="secondary" onClick={onClose} className="flex-1">Abbrechen</Button>

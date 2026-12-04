@@ -1,4 +1,4 @@
-import { ArrowLeft, Car, Check, KeyRound, LogIn, Mail, ShieldCheck, UserPlus, X } from "lucide-react";
+import { ArrowLeft, Car, Check, Eye, EyeOff, KeyRound, LogIn, Mail, ShieldCheck, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import type { AppState, Person } from "../lib/calc.ts";
 import { api } from "../lib/api.ts";
@@ -10,7 +10,7 @@ type Mode = "login" | "register" | "forgot";
 const isDemo = new URLSearchParams(window.location.search).has("demo");
 
 const BORDER_OK = "border-emerald-500 focus:border-emerald-500 ring-1 ring-emerald-500/30";
-const BORDER_BAD = "border-red-500 focus:border-red-500 ring-1 ring-red-500/30";
+const BORDER_BAD = "border-danger focus:border-danger ring-1 ring-danger/30";
 
 /** Muss zu `passwordProblems` im Server passen. */
 function passwordProblems(password: string): string[] {
@@ -33,7 +33,7 @@ function PasswordRules({ password }: { password: string }) {
   return (
     <ul className="space-y-1 text-xs">
       {checks.map((check) => (
-        <li key={check.label} className={check.ok ? "text-emerald-400" : "text-zinc-500"}>
+        <li key={check.label} className={check.ok ? "text-emerald-400" : "text-muted"}>
           {check.ok ? <Check className="mr-1 inline h-3 w-3" /> : <X className="mr-1 inline h-3 w-3" />}
           {check.label}
         </li>
@@ -59,6 +59,7 @@ export function AuthScreen({
   // Login
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showLogin, setShowLogin] = useState(false);
 
   // Registrierung
   const [firstName, setFirstName] = useState("");
@@ -109,19 +110,84 @@ export function AuthScreen({
   }
 
   return (
-    <div className="auth-seite w-full max-w-md">
-      <div className="mb-6 text-center">
-        <h1 className="flex items-center justify-center gap-2 text-2xl font-semibold text-zinc-50">
-          <Car className="h-6 w-6 text-blue-400" />
-          MitFahr.io
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">Fahrgemeinschaft abrechnen</p>
-      </div>
+    <div className="auth-shell">
+      <aside className="auth-marke">
+        <div className="auth-marke__kopf">
+          <span className="auth-marke__zeichen" aria-hidden="true">
+            <Car className="h-6 w-6" />
+          </span>
+          <span className="auth-marke__wortmarke">
+            <span className="auth-marke__name">MitFahr.io</span>
+            <span className="auth-marke__unter">Fahrgemeinschaft abrechnen</span>
+          </span>
+        </div>
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+        <h1 className="auth-marke__titel">Spritkosten teilen, ohne Diskussion.</h1>
+        <p className="auth-marke__lead">
+          Fahrten eintragen, Verbrauch und Tankpreis hinterlegen – MitFahr rechnet aus, wer wem was
+          schuldet. Der Spritpreis kommt automatisch von der MTS-K.
+        </p>
+
+        <ul className="auth-marke__punkte">
+          <li>
+            <Check className="h-4 w-4" aria-hidden="true" />
+            <span>
+              <b>Kosten pro Fahrt</b> aus Kilometern, Verbrauch und tagesaktuellem Tankpreis
+            </span>
+          </li>
+          <li>
+            <Check className="h-4 w-4" aria-hidden="true" />
+            <span>
+              <b>Schuldenmatrix</b> – auf einen Blick, wer wem wie viel schuldet
+            </span>
+          </li>
+          <li>
+            <Check className="h-4 w-4" aria-hidden="true" />
+            <span>
+              <b>Bezahlt markieren</b> mit Quittung, damit nichts doppelt abgerechnet wird
+            </span>
+          </li>
+        </ul>
+
+        <div className="auth-vorschau" aria-hidden="true">
+          <div className="auth-vorschau__kopf">
+            <span>Offene Beträge</span>
+            <span className="auth-vorschau__pill">3 Personen</span>
+          </div>
+          <div className="auth-vorschau__zeile">
+            <span className="auth-vorschau__wer">Lukas → Tim</span>
+            <span className="auth-vorschau__betrag">12,40 €</span>
+          </div>
+          <div className="auth-vorschau__zeile">
+            <span className="auth-vorschau__wer">Sandra → Tim</span>
+            <span className="auth-vorschau__betrag">8,15 €</span>
+          </div>
+          <div className="auth-vorschau__zeile auth-vorschau__zeile--offen">
+            <span className="auth-vorschau__wer">Tim → Lukas</span>
+            <span className="auth-vorschau__betrag">3,60 €</span>
+          </div>
+          <div className="auth-vorschau__summe">
+            <span>Saldo</span>
+            <span>16,95 €</span>
+          </div>
+        </div>
+      </aside>
+
+      <main className="auth-formular">
+        <div className="auth-karte">
+          {mode !== "login" && (
+            <div className="auth-karte__kopf">
+              <h2 className="auth-karte__titel">
+                {mode === "register" ? "Konto anlegen" : "Passwort zurücksetzen"}
+              </h2>
+              <button type="button" onClick={() => switchMode("login")} className="auth-karte__zurueck">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Anmelden
+              </button>
+            </div>
+          )}
         {mode === "login" && (
           <form
-            className="space-y-4"
+            className="auth-form"
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
@@ -129,11 +195,13 @@ export function AuthScreen({
                 onAuthenticated(state);
               });
             }}
+            aria-labelledby="auth-titel"
           >
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-zinc-100">
-              <LogIn className="h-4 w-4 text-blue-400" />
-              Anmelden
+            <h2 id="auth-titel" className="auth-karte__titel">
+              Willkommen zurück
             </h2>
+            <p className="auth-karte__unter">Melde dich an, um deine Fahrten und offenen Beträge zu sehen.</p>
+
             <Field label="E-Mail">
               <input
                 type="email"
@@ -144,25 +212,57 @@ export function AuthScreen({
                 required
               />
             </Field>
+
             <Field label="Passwort">
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={loginPassword}
-                onChange={(event) => setLoginPassword(event.target.value)}
-                placeholder="••••••••"
-                required
-              />
+              <span className="auth-feld">
+                <input
+                  type={showLogin ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  placeholder="••••••••"
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-feld__auge"
+                  onClick={() => setShowLogin((v) => !v)}
+                  aria-label={showLogin ? "Passwort verbergen" : "Passwort anzeigen"}
+                  aria-pressed={showLogin}
+                  tabIndex={0}
+                >
+                  {showLogin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </span>
             </Field>
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Anmelden…" : "Anmelden"}
+
+            {error && (
+              <p className="auth-fehler" role="alert">
+                <X className="h-4 w-4" aria-hidden="true" /> {error}
+              </p>
+            )}
+
+            <Button type="submit" className="auth-knopf" disabled={busy}>
+              {busy ? (
+                <>
+                  <span className="auth-spinner" aria-hidden="true" /> Anmelden…
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-4 w-4" aria-hidden="true" /> Anmelden
+                </>
+              )}
             </Button>
-            <div className="flex items-center justify-between text-xs">
-              {!isDemo && <button type="button" onClick={() => switchMode("register")} className="text-blue-400 hover:text-blue-300">
-                Neues Konto anlegen
-              </button>}
-              <button type="button" onClick={() => switchMode("forgot")} className="text-zinc-400 hover:text-zinc-200">
+
+            <div className="auth-form__fuss">
+              {!isDemo ? (
+                <button type="button" onClick={() => switchMode("register")} className="auth-link">
+                  Neues Konto anlegen
+                </button>
+              ) : (
+                <span className="auth-hinweis">Demo-Zugang – Registrierung ist hier aus.</span>
+              )}
+              <button type="button" onClick={() => switchMode("forgot")} className="auth-link auth-link--leise">
                 Passwort vergessen?
               </button>
             </div>
@@ -171,7 +271,7 @@ export function AuthScreen({
 
         {mode === "register" && (
           <form
-            className="space-y-4"
+            className="auth-form"
             onSubmit={(event) => {
               event.preventDefault();
               if (!registerReady) return;
@@ -187,10 +287,9 @@ export function AuthScreen({
               });
             }}
           >
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-zinc-100">
-              <UserPlus className="h-4 w-4 text-blue-400" />
-              Konto anlegen
-            </h2>
+            <p className="auth-karte__unter">
+              Ein Konto reicht für den ganzen Haushalt – die Fahrten bleiben an deiner Person.
+            </p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Vorname">
                 <input value={firstName} onChange={(event) => setFirstName(event.target.value)} required />
@@ -243,7 +342,7 @@ export function AuthScreen({
               />
             </Field>
             {password2.length > 0 && !registerMatch && (
-              <p className="text-xs text-red-400">Die Passwörter stimmen nicht überein.</p>
+              <p className="text-xs text-danger">Die Passwörter stimmen nicht überein.</p>
             )}
 
             {persons.length > 0 && (
@@ -258,35 +357,38 @@ export function AuthScreen({
                 </select>
               </Field>
             )}
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            <Button type="submit" className="w-full" disabled={busy || !registerReady}>
-              {busy ? "Anlegen…" : "Konto anlegen"}
+            {error && (
+              <p className="auth-fehler" role="alert">
+                <X className="h-4 w-4" aria-hidden="true" /> {error}
+              </p>
+            )}
+            <Button type="submit" className="auth-knopf" disabled={busy || !registerReady}>
+              {busy ? (
+                <>
+                  <span className="auth-spinner" aria-hidden="true" /> Anlegen…
+                </>
+              ) : (
+                "Konto anlegen"
+              )}
             </Button>
             {!registerReady && (
-              <p className="text-center text-xs text-zinc-500">
+              <p className="text-center text-xs text-muted">
                 Bitte alle Felder ausfüllen, Passwortregeln erfüllen und beide Passwörter angleichen.
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => switchMode("login")}
-              className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200"
-            >
-              <ArrowLeft className="h-3 w-3" /> zurück zur Anmeldung
-            </button>
+            <div className="auth-form__fuss auth-form__fuss--links">
+              <button type="button" onClick={() => switchMode("login")} className="auth-link auth-link--leise">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> zurück zur Anmeldung
+              </button>
+            </div>
           </form>
         )}
 
         {mode === "forgot" && (
-          <div className="space-y-4">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-zinc-100">
-              <KeyRound className="h-4 w-4 text-blue-400" />
-              Passwort zurücksetzen
-            </h2>
-
+          <div className="auth-form">
             {step === "mail" && (
               <form
-                className="space-y-4"
+                className="auth-form"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void run(async () => {
@@ -305,9 +407,13 @@ export function AuthScreen({
                     required
                   />
                 </Field>
-                {error && <p className="text-sm text-red-400">{error}</p>}
-                <Button type="submit" className="w-full" disabled={busy}>
-                  <Mail className="h-4 w-4" />
+                {error && (
+              <p className="auth-fehler" role="alert">
+                <X className="h-4 w-4" aria-hidden="true" /> {error}
+              </p>
+            )}
+                <Button type="submit" className="auth-knopf" disabled={busy}>
+                  <Mail className="h-4 w-4" aria-hidden="true" />
                   {busy ? "Sende…" : "Code schicken"}
                 </Button>
               </form>
@@ -315,7 +421,7 @@ export function AuthScreen({
 
             {step === "code" && (
               <form
-                className="space-y-4"
+                className="auth-form"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void run(async () => {
@@ -338,8 +444,12 @@ export function AuthScreen({
                     required
                   />
                 </Field>
-                {error && <p className="text-sm text-red-400">{error}</p>}
-                <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
+                {error && (
+              <p className="auth-fehler" role="alert">
+                <X className="h-4 w-4" aria-hidden="true" /> {error}
+              </p>
+            )}
+                <Button type="submit" className="auth-knopf" disabled={busy || code.length !== 6}>
                   {busy ? "Prüfe…" : "Code prüfen"}
                 </Button>
                 <button
@@ -349,7 +459,7 @@ export function AuthScreen({
                     setInfo(null);
                     setError(null);
                   }}
-                  className="text-xs text-zinc-400 hover:text-zinc-200"
+                  className="text-xs text-muted hover:text-ink"
                 >
                   anderen Code anfordern
                 </button>
@@ -358,7 +468,7 @@ export function AuthScreen({
 
             {step === "password" && (
               <form
-                className="space-y-4"
+                className="auth-form"
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!resetReady) return;
@@ -400,25 +510,33 @@ export function AuthScreen({
                   />
                 </Field>
                 {newPassword2.length > 0 && !resetMatch && (
-                  <p className="text-xs text-red-400">Die Passwörter stimmen nicht überein.</p>
+                  <p className="text-xs text-danger">Die Passwörter stimmen nicht überein.</p>
                 )}
-                {error && <p className="text-sm text-red-400">{error}</p>}
-                <Button type="submit" className="w-full" disabled={busy || !resetReady}>
+                {error && (
+              <p className="auth-fehler" role="alert">
+                <X className="h-4 w-4" aria-hidden="true" /> {error}
+              </p>
+            )}
+                <Button type="submit" className="auth-knopf" disabled={busy || !resetReady}>
                   {busy ? "Speichere…" : "Passwort speichern"}
                 </Button>
               </form>
             )}
 
-            <button
-              type="button"
-              onClick={() => switchMode("login")}
-              className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200"
-            >
-              <ArrowLeft className="h-3 w-3" /> zurück zur Anmeldung
-            </button>
+            <div className="auth-form__fuss auth-form__fuss--links">
+              <button type="button" onClick={() => switchMode("login")} className="auth-link auth-link--leise">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> zurück zur Anmeldung
+              </button>
+            </div>
           </div>
         )}
-      </div>
+        </div>
+
+        <p className="auth-fuss">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          Selbst gehostet · deine Fahrten bleiben auf deinem Server
+        </p>
+      </main>
     </div>
   );
 }

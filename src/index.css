@@ -5,18 +5,56 @@
 
 @import "tailwindcss";
 
+/*
+ * Brücke zwischen Design-Kit und Tailwind.
+ *
+ * Jede Tailwind-Farbe zeigt auf eine Kit-Variable, statt auf Tailwinds eigene
+ * Palette. Vorher standen in den Komponenten 475 feste `zinc-*`-Werte — die App
+ * sah dadurch anders aus als die übrigen, und der Wechsel auf hell/dunkel
+ * ließ sich nur über hunderte `dark:`-Klassen lösen. Jetzt gilt der Farbsatz
+ * aus `design/farben.css` für beide Modi.
+ */
+@theme {
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --radius-lg: var(--radius-lg);
+}
+
 @layer base {
   :root {
+    /* Der Modus kommt aus data-theme; ohne Angabe gilt dunkel (siehe farben.css). */
     color-scheme: dark;
   }
 
   * {
-    @apply border-zinc-800;
+    @apply border-line;
   }
 
   body {
-    @apply bg-zinc-950 text-zinc-100 antialiased;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    @apply bg-bg text-ink antialiased;
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       "Helvetica Neue", Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -25,9 +63,9 @@
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
   textarea,
   select {
-    @apply bg-zinc-950 text-zinc-100 border-2 border-zinc-500 rounded-lg px-3 py-2.5 text-sm
-           shadow-inner shadow-black/30 placeholder-zinc-500 outline-none
-           focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40
+    @apply bg-bg text-ink border-2 border-line-strong rounded-lg px-3 py-2.5 text-sm
+           shadow-inner placeholder:text-muted outline-none
+           focus:border-accent focus:ring-2 focus:ring-accent/40
            transition-all w-full;
   }
 
@@ -48,13 +86,13 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-zinc-950;
+    @apply bg-bg;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-zinc-700 rounded-full;
+    @apply bg-line-strong rounded-full;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-zinc-600;
+    @apply bg-muted;
   }
 }
 
@@ -65,7 +103,7 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%);
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   @apply rounded;
@@ -85,6 +123,376 @@
 .toast-exit { animation: slideOut 0.3s ease-in forwards; }
 
 /* ------------------------------------------------------------ Login / Auth */
+
+/* ------------------------------------------------- Anmeldung (neuer Einstieg) */
+
+/*
+ * Zweispaltig ab 1000px: links die Marke mit Nutzen und einer Vorschau der
+ * Schuldenliste, rechts das Formular. Vorher stand das Formular allein in der
+ * Mitte — der erste Eindruck war eine leere Seite.
+ *
+ * Unter 1000px wird daraus ein kompakter Markenkopf über dem Formular, damit
+ * auf dem Handy kein leerer Bereich über der Tastatur liegt.
+ */
+.auth-shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+@media (min-width: 1000px) {
+  .auth-shell { grid-template-columns: 1.05fr 1fr; }
+}
+
+.auth-marke {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 20px 28px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 8% 0%, var(--accent-soft), transparent 62%),
+    var(--surface);
+}
+
+@media (min-width: 1000px) {
+  .auth-marke {
+    justify-content: center;
+    gap: 22px;
+    padding: 56px clamp(28px, 5vw, 72px);
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
+/*
+ * Unter 1000px steht die Marke als kurzer Kopf über dem Formular. Die Vorschau
+ * der Schuldenliste und die lange Nutzenliste fallen weg — sonst läge das
+ * Formular 750px tief, und man müsste erst scrollen, um sich anzumelden.
+ */
+@media (max-width: 999px) {
+  .auth-vorschau { display: none; }
+  .auth-marke__lead { font-size: .88rem; }
+  .auth-marke__titel { font-size: clamp(1.35rem, 5.6vw, 1.7rem); max-width: 26ch; }
+  .auth-marke__punkte { gap: 6px; }
+  .auth-marke__punkte li { font-size: .84rem; }
+  .auth-marke__punkte li:nth-child(3) { display: none; }
+}
+
+/* Feine Rasterlinien als Textur — zurückhaltend, kein Muster. */
+.auth-marke::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .45;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 68px 68px;
+  -webkit-mask-image: radial-gradient(75% 65% at 70% 15%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(75% 65% at 70% 15%, #000 0%, transparent 100%);
+}
+
+.auth-marke__kopf,
+.auth-marke__titel,
+.auth-marke__lead,
+.auth-marke__punkte,
+.auth-vorschau { position: relative; z-index: 1; }
+
+.auth-marke__kopf { display: flex; align-items: center; gap: 12px; }
+
+.auth-marke__zeichen {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--accent-ink);
+}
+
+.auth-marke__wortmarke { display: flex; flex-direction: column; line-height: 1.2; }
+.auth-marke__name { font-family: var(--font-serif); font-size: 1.15rem; color: var(--ink); letter-spacing: -.01em; }
+.auth-marke__unter {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.auth-marke__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.55rem, 3.4vw, 2.3rem);
+  line-height: 1.14;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.auth-marke__lead {
+  margin: 0;
+  max-width: 46ch;
+  font-size: .95rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.auth-marke__punkte {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-width: 46ch;
+}
+
+.auth-marke__punkte li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.auth-marke__punkte svg { flex: 0 0 auto; margin-top: 2px; color: var(--accent); }
+.auth-marke__punkte b { font-weight: 600; }
+
+/* Vorschau der Schuldenliste — als Beispiel gekennzeichnet, keine echten Daten */
+.auth-vorschau {
+  max-width: 380px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  padding: 4px 14px 10px;
+}
+
+.auth-vorschau__kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+
+.auth-vorschau__pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  letter-spacing: .04em;
+}
+
+.auth-vorschau__zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: .86rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.auth-vorschau__wer { color: var(--muted); }
+.auth-vorschau__betrag { font-family: var(--font-zahlen, ui-monospace, monospace); color: var(--ink); font-weight: 600; }
+.auth-vorschau__zeile--offen .auth-vorschau__betrag { color: var(--warn); }
+
+.auth-vorschau__summe {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* --- Formularseite --- */
+
+.auth-formular {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+}
+
+@media (min-width: 1000px) {
+  .auth-formular { justify-content: center; padding: 48px 40px; }
+}
+
+/* Tastatur offen (Gerät niedrig): oben ausrichten, damit Felder sichtbar bleiben */
+@media (max-height: 500px) {
+  .auth-formular { justify-content: flex-start; padding-top: 14px; }
+}
+
+.auth-karte {
+  width: 100%;
+  max-width: 430px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 22px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .16), 0 22px 48px -28px rgb(0 0 0 / .55);
+  animation: auth-rein .42s cubic-bezier(.22, .8, .3, 1) both;
+}
+
+@media (min-width: 600px) { .auth-karte { padding: 28px; } }
+
+@keyframes auth-rein {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .auth-karte { animation: none; } }
+
+.auth-karte__kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.auth-karte__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.auth-karte__unter {
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.auth-karte__zurueck {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.auth-karte__zurueck:hover { color: var(--ink); background: var(--surface-2); }
+
+.auth-form { display: grid; gap: 14px; }
+
+/* Passwortfeld mit Auge */
+.auth-feld { position: relative; display: block; }
+.auth-feld input { padding-right: 46px; width: 100%; }
+
+.auth-feld__auge {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.auth-feld__auge:hover { color: var(--ink); background: var(--surface-2); }
+.auth-feld__auge:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Fehler: eigene Zeile mit Symbol, role=alert */
+.auth-fehler {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--ink);
+  font-size: .84rem;
+  line-height: 1.45;
+}
+.auth-fehler svg { flex: 0 0 auto; margin-top: 1px; color: var(--danger); }
+
+.auth-knopf { width: 100%; min-height: 46px; font-size: .94rem; }
+
+.auth-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: auth-dreh .7s linear infinite;
+}
+@keyframes auth-dreh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .auth-spinner { animation-duration: 2.4s; } }
+
+.auth-form__fuss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-top: 4px;
+}
+.auth-form__fuss--links { justify-content: flex-start; }
+
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.auth-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.auth-link--leise { color: var(--muted); font-weight: 500; }
+.auth-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.auth-hinweis { font-size: .8rem; color: var(--muted); }
+
+.auth-fuss {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: .74rem;
+  color: var(--muted);
+  text-align: center;
+}
 
 /*
  * Login-Seiten waren vertikal zentriert auf voller Fensterhöhe

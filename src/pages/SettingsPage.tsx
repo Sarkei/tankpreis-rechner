@@ -111,11 +111,11 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-lg mx-auto w-full pb-8">
-      <h1 className="text-xl font-bold text-zinc-100">Einstellungen</h1>
+      <h1 className="text-xl font-bold text-ink">Einstellungen</h1>
 
       {/* Avatar */}
       <Card>
-        <p className="text-sm font-medium text-zinc-300 mb-4">Profilbild</p>
+        <p className="text-sm font-medium text-ink mb-4">Profilbild</p>
         <div className="flex items-center gap-4">
           <div className="relative">
             <Avatar
@@ -126,15 +126,15 @@ export default function SettingsPage() {
             <button
               onClick={() => fileRef.current?.click()}
               disabled={avatarLoading}
-              className="absolute -bottom-1 -right-1 w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-500 transition-colors"
+              className="absolute -bottom-1 -right-1 w-7 h-7 bg-accent rounded-full flex items-center justify-center hover:bg-accent transition-colors"
             >
               <Camera className="w-3.5 h-3.5 text-white" />
             </button>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={uploadAvatar} />
           </div>
           <div>
-            <p className="font-medium text-zinc-200">{user?.firstName} {user?.lastName}</p>
-            <p className="text-sm text-zinc-500">{user?.email}</p>
+            <p className="font-medium text-ink">{user?.firstName} {user?.lastName}</p>
+            <p className="text-sm text-muted">{user?.email}</p>
             <div className="flex gap-1 mt-1">
               {user?.roles?.map((r) => (
                 <Badge key={r} variant={r === "FAHRER" ? "info" : "default"}>{r}</Badge>
@@ -146,7 +146,7 @@ export default function SettingsPage() {
 
       {user?.roles?.includes("FAHRER") && (
         <Card>
-          <p className="text-sm font-medium text-zinc-300 mb-4 flex items-center gap-2">
+          <p className="text-sm font-medium text-ink mb-4 flex items-center gap-2">
             <CreditCard className="w-4 h-4" /> Zahlungsdaten
           </p>
           <form onSubmit={saveProfile} className="space-y-4">
@@ -173,7 +173,7 @@ export default function SettingsPage() {
 
       {/* Profile */}
       <Card>
-        <p className="text-sm font-medium text-zinc-300 mb-4 flex items-center gap-2">
+        <p className="text-sm font-medium text-ink mb-4 flex items-center gap-2">
           <User className="w-4 h-4" /> Profil bearbeiten
         </p>
         <form onSubmit={saveProfile} className="space-y-4">
@@ -191,7 +191,7 @@ export default function SettingsPage() {
 
       {/* Roles */}
       <Card>
-        <p className="text-sm font-medium text-zinc-300 mb-4 flex items-center gap-2">
+        <p className="text-sm font-medium text-ink mb-4 flex items-center gap-2">
           <Car className="w-4 h-4" /> Meine Rollen
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -208,8 +208,8 @@ export default function SettingsPage() {
                 className={clsx(
                   "p-3 rounded-xl border text-left transition-all",
                   active
-                    ? "border-blue-500 bg-blue-500/10 text-blue-300"
-                    : "border-zinc-700 bg-zinc-800 text-zinc-400 hover:border-zinc-600"
+                    ? "border-accent bg-accent/10 text-accent-ink"
+                    : "border-line-strong bg-surface-2 text-muted hover:border-line-strong"
                 )}
               >
                 <div className="text-2xl mb-1">{opt.icon}</div>
@@ -225,7 +225,7 @@ export default function SettingsPage() {
 
       {/* Password */}
       <Card>
-        <p className="text-sm font-medium text-zinc-300 mb-4 flex items-center gap-2">
+        <p className="text-sm font-medium text-ink mb-4 flex items-center gap-2">
           <Lock className="w-4 h-4" /> Passwort ändern
         </p>
         <form onSubmit={changePassword} className="space-y-4">
@@ -240,7 +240,7 @@ export default function SettingsPage() {
         </form>
       </Card>
 
-      <p className="text-xs text-zinc-600 text-center pb-4">MitFahr.io · Fahrgemeinschaft Abrechnung</p>
+      <p className="text-xs text-muted text-center pb-4">MitFahr.io · Fahrgemeinschaft Abrechnung</p>
     </div>
   );
 }
@@ -293,26 +293,26 @@ function AdminUsersCard() {
 
   return (
     <Card>
-      <p className="text-sm font-medium text-zinc-300 mb-1 flex items-center gap-2">
+      <p className="text-sm font-medium text-ink mb-1 flex items-center gap-2">
         <Users className="w-4 h-4" /> Benutzer
       </p>
-      <p className="text-xs text-zinc-500 mb-4">
+      <p className="text-xs text-muted mb-4">
         Klick auf „Neues Passwort“: Die Person gibt beim nächsten Anmelden ein neues Passwort ein, das direkt gesetzt wird.
       </p>
       {loading ? (
-        <p className="text-sm text-zinc-500">Lädt…</p>
+        <p className="text-sm text-muted">Lädt…</p>
       ) : (
-        <div className="divide-y divide-zinc-800">
+        <div className="divide-y divide-line">
           {users.map((u) => (
             <div key={u.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <Avatar src={u.avatarUrl} name={`${u.firstName} ${u.lastName}`} size="sm" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-zinc-200 truncate">
+                <p className="text-sm font-medium text-ink truncate">
                   {u.firstName} {u.lastName}
                 </p>
-                <p className="text-xs text-zinc-500 truncate">{u.email}</p>
+                <p className="text-xs text-muted truncate">{u.email}</p>
                 {u.mustSetPassword ? (
-                  <p className="text-xs text-amber-400 mt-0.5">Wartet auf neues Passwort</p>
+                  <p className="text-xs text-warn mt-0.5">Wartet auf neues Passwort</p>
                 ) : null}
               </div>
               <Button

@@ -69,7 +69,9 @@
   color-scheme: dark;
 }
 
-/* --- HELL ------------------------------------------------------------ */
+/* --- HELL ------------------------------------------------------------
+   Im hellen Modus müssen Statusfarben auf Weiß lesbar sein. Das alte
+   `--warn: #e8b25f` kam auf 1,9:1 — Beträge waren praktisch unsichtbar. */
 [data-theme='light'],
 .light:not(.dark) {
   --bg: #f2f4f5;
@@ -89,6 +91,14 @@
   --accent-soft: #e9eced;
   --accent-ink: #1a2225;
   --on-accent: #ffffff;
+
+  /* 5,2:1 auf Weiß und 5,2:1 auf der eigenen Soft-Fläche (vorher 1,9:1) */
+  --warn: #7a4a08;
+  --warn-soft: rgb(122 74 8 / 0.12);
+  --danger: #a8342a;
+  --danger-soft: rgb(168 52 42 / 0.1);
+  --success: #1f6f4a;
+  --success-soft: rgb(31 111 74 / 0.12);
 
   color-scheme: light;
 }

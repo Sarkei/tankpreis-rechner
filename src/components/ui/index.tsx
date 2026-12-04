@@ -21,13 +21,13 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const base = "inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-zinc-950 disabled:opacity-50 disabled:cursor-not-allowed";
+  const base = "inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bg disabled:opacity-50 disabled:cursor-not-allowed";
   const variants = {
-    primary: "bg-blue-600 hover:bg-blue-500 text-white focus:ring-blue-500",
-    secondary: "bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 focus:ring-zinc-500",
-    danger: "bg-red-600 hover:bg-red-500 text-white focus:ring-red-500",
-    ghost: "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 focus:ring-zinc-500",
-    success: "bg-green-600 hover:bg-green-500 text-white focus:ring-green-500",
+    primary: "bg-accent hover:bg-accent-hover text-on-accent focus:ring-accent",
+    secondary: "bg-surface-2 hover:bg-surface-3 text-ink border border-line-strong focus:ring-line-strong",
+    danger: "bg-danger hover:bg-red-500 text-white focus:ring-danger",
+    ghost: "text-muted hover:text-ink hover:bg-surface-2 focus:ring-line-strong",
+    success: "bg-success hover:bg-green-500 text-white focus:ring-success",
   };
   const sizes = {
     sm: "px-3 py-2 text-xs min-h-[40px]",
@@ -60,8 +60,8 @@ export function Card({
     <div
       onClick={onClick}
       className={clsx(
-        "bg-zinc-900 rounded-2xl border border-zinc-800 p-4 sm:p-5",
-        onClick && "cursor-pointer hover:border-zinc-600 transition-colors",
+        "bg-surface rounded-2xl border border-line p-4 sm:p-5",
+        onClick && "cursor-pointer hover:border-line-strong transition-colors",
         className
       )}
     >
@@ -72,9 +72,9 @@ export function Card({
 
 // Shared field styling – high contrast on dark cards
 const fieldClass =
-  "w-full bg-zinc-950 text-zinc-100 border-2 border-zinc-500 rounded-lg px-3 py-2.5 text-sm " +
-  "shadow-inner shadow-black/30 placeholder-zinc-500 outline-none " +
-  "focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition-all";
+  "w-full bg-bg text-ink border-2 border-line-strong rounded-lg px-3 py-2.5 text-sm " +
+  "shadow-inner shadow-black/30 placeholder:text-muted outline-none " +
+  "focus:border-accent focus:ring-2 focus:ring-accent/40 transition-all";
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
@@ -86,7 +86,7 @@ export function Input({ label, error, hint, className, id, ...props }: InputProp
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-zinc-400">
+        <label htmlFor={inputId} className="block text-sm font-medium text-muted">
           {label}
         </label>
       )}
@@ -94,13 +94,13 @@ export function Input({ label, error, hint, className, id, ...props }: InputProp
         id={inputId}
         className={clsx(
           fieldClass,
-          error && "border-red-500 focus:ring-red-500/40 focus:border-red-500",
+          error && "border-danger focus:ring-danger/40 focus:border-danger",
           className
         )}
         {...props}
       />
-      {error && <p className="text-xs text-red-400">{error}</p>}
-      {hint && !error && <p className="text-xs text-zinc-500">{hint}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
+      {hint && !error && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function Select({
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-medium text-zinc-400">
+        <label htmlFor={selectId} className="block text-sm font-medium text-muted">
           {label}
         </label>
       )}
@@ -131,15 +131,15 @@ export function Select({
         id={selectId}
         className={clsx(
           fieldClass,
-          error && "border-red-500",
+          error && "border-danger",
           className
         )}
         {...props}
       >
         {children}
       </select>
-      {error && <p className="text-xs text-red-400">{error}</p>}
-      {hint && !error && <p className="text-xs text-zinc-500">{hint}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
+      {hint && !error && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );
 }
@@ -159,7 +159,7 @@ export function Textarea({
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={textareaId} className="block text-sm font-medium text-zinc-400">
+        <label htmlFor={textareaId} className="block text-sm font-medium text-muted">
           {label}
         </label>
       )}
@@ -168,12 +168,12 @@ export function Textarea({
         className={clsx(
           fieldClass,
           "resize-none",
-          error && "border-red-500",
+          error && "border-danger",
           className
         )}
         {...props}
       />
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   );
 }
@@ -202,16 +202,16 @@ export function Modal({
       />
       <div
         className={clsx(
-          "relative bg-zinc-900 border border-zinc-800 rounded-2xl w-full shadow-2xl",
+          "relative bg-surface border border-line rounded-2xl w-full shadow-2xl",
           sizes[size],
           "max-h-[var(--vv-height,90vh)] overflow-y-auto"
         )}
       >
-        <div className="flex items-center justify-between p-5 border-b border-zinc-800 sticky top-0 bg-zinc-900 z-10">
-          <h2 className="text-lg font-semibold text-zinc-100">{title}</h2>
+        <div className="flex items-center justify-between p-5 border-b border-line sticky top-0 bg-surface z-10">
+          <h2 className="text-lg font-semibold text-ink">{title}</h2>
           <button
             onClick={onClose}
-            className="text-zinc-500 hover:text-zinc-300 p-1 rounded-lg hover:bg-zinc-800 transition-colors"
+            className="text-muted hover:text-ink p-1 rounded-lg hover:bg-surface-2 transition-colors"
           >
             ✕
           </button>
@@ -236,11 +236,11 @@ export function Badge({
   className?: string;
 }) {
   const variants = {
-    default: "bg-zinc-800 text-zinc-300",
-    success: "bg-green-900/50 text-green-400 border border-green-800",
+    default: "bg-surface-2 text-ink",
+    success: "bg-success-soft/50 text-success border border-success/40",
     warning: "bg-yellow-900/50 text-yellow-400 border border-yellow-800",
-    danger: "bg-red-900/50 text-red-400 border border-red-800",
-    info: "bg-blue-900/50 text-blue-400 border border-blue-800",
+    danger: "bg-danger-soft/50 text-danger border border-danger/40",
+    info: "bg-accent-soft/50 text-accent border border-accent/30",
   };
   return (
     <span className={clsx("inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium", variants[variant], className)}>
@@ -256,7 +256,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function SkeletonCard() {
   return (
-    <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-4 space-y-3">
+    <div className="bg-surface rounded-2xl border border-line p-4 space-y-3">
       <Skeleton className="h-5 w-2/3" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-3/4" />
@@ -278,9 +278,9 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="text-zinc-600 mb-4">{icon}</div>
-      <h3 className="text-lg font-medium text-zinc-300 mb-2">{title}</h3>
-      {description && <p className="text-sm text-zinc-500 mb-6 max-w-sm">{description}</p>}
+      <div className="text-muted mb-4">{icon}</div>
+      <h3 className="text-lg font-medium text-ink mb-2">{title}</h3>
+      {description && <p className="text-sm text-muted mb-6 max-w-sm">{description}</p>}
       {action}
     </div>
   );
@@ -288,12 +288,12 @@ export function EmptyState({
 
 // ─── Divider ─────────────────────────────────────────────────────────────────
 export function Divider({ label }: { label?: string }) {
-  if (!label) return <hr className="border-zinc-800 my-4" />;
+  if (!label) return <hr className="border-line my-4" />;
   return (
     <div className="flex items-center gap-3 my-4">
-      <hr className="flex-1 border-zinc-800" />
-      <span className="text-xs text-zinc-500">{label}</span>
-      <hr className="flex-1 border-zinc-800" />
+      <hr className="flex-1 border-line" />
+      <span className="text-xs text-muted">{label}</span>
+      <hr className="flex-1 border-line" />
     </div>
   );
 }
@@ -320,13 +320,13 @@ export function Avatar({
       <img
         src={src}
         alt={name}
-        className={clsx("rounded-full object-cover bg-zinc-800", sizes[size])}
+        className={clsx("rounded-full object-cover bg-surface-2", sizes[size])}
       />
     );
   return (
     <div
       className={clsx(
-        "rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center font-semibold text-white shrink-0",
+        "rounded-full bg-accent flex items-center justify-center font-semibold text-on-accent shrink-0",
         sizes[size]
       )}
     >

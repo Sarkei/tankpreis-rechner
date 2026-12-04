@@ -77,70 +77,70 @@ export default function TripDetailModal({
       ) : (
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center shrink-0">
-              <MapPin className="w-5 h-5 text-blue-400" />
+            <div className="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center shrink-0">
+              <MapPin className="w-5 h-5 text-accent" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-zinc-100">{formatDate(trip.tripDate)}</p>
+              <p className="font-semibold text-ink">{formatDate(trip.tripDate)}</p>
               {trip.groupName && (
-                <p className="text-sm text-zinc-400">{trip.groupName}</p>
+                <p className="text-sm text-muted">{trip.groupName}</p>
               )}
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-muted mt-1">
                 Fahrer: {trip.driver.firstName} {trip.driver.lastName}
                 {trip.vehicle && ` · ${trip.vehicle.name}`}
               </p>
             </div>
             <div className="text-right shrink-0">
-              <p className="font-bold text-green-400">{formatEuro(fuelCost)}</p>
-              <p className="text-xs text-zinc-500">
+              <p className="font-bold text-success">{formatEuro(fuelCost)}</p>
+              <p className="text-xs text-muted">
                 {hasPassengers ? `Fahrtkosten · ${formatEuro(billableTotal)} abrechenbar` : "Fahrtkosten · privat"}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <div className="bg-zinc-800/50 rounded-lg p-2">
-              <p className="text-xs text-zinc-500">Strecke</p>
-              <p className="text-zinc-200">{totalKm.toFixed(1)} km</p>
+            <div className="bg-surface-2/50 rounded-lg p-2">
+              <p className="text-xs text-muted">Strecke</p>
+              <p className="text-ink">{totalKm.toFixed(1)} km</p>
             </div>
-            <div className="bg-zinc-800/50 rounded-lg p-2">
-              <p className="text-xs text-zinc-500">Kraftstoff</p>
-              <p className="text-zinc-200">{trip.fuelPriceUsed.toFixed(3)} €/L</p>
+            <div className="bg-surface-2/50 rounded-lg p-2">
+              <p className="text-xs text-muted">Kraftstoff</p>
+              <p className="text-ink">{trip.fuelPriceUsed.toFixed(3)} €/L</p>
             </div>
             {trip.outboundKm != null && trip.outboundKm > 0 && (
-              <div className="bg-zinc-800/50 rounded-lg p-2">
-                <p className="text-xs text-zinc-500">Hinweg</p>
-                <p className="text-zinc-200">{trip.outboundKm.toFixed(1)} km</p>
+              <div className="bg-surface-2/50 rounded-lg p-2">
+                <p className="text-xs text-muted">Hinweg</p>
+                <p className="text-ink">{trip.outboundKm.toFixed(1)} km</p>
               </div>
             )}
             {trip.returnKm != null && trip.returnKm > 0 && (
-              <div className="bg-zinc-800/50 rounded-lg p-2">
-                <p className="text-xs text-zinc-500">Rückweg</p>
-                <p className="text-zinc-200">{trip.returnKm.toFixed(1)} km</p>
+              <div className="bg-surface-2/50 rounded-lg p-2">
+                <p className="text-xs text-muted">Rückweg</p>
+                <p className="text-ink">{trip.returnKm.toFixed(1)} km</p>
               </div>
             )}
           </div>
 
           {trip.comment && (
-            <p className="text-sm text-zinc-400 italic bg-zinc-800/30 rounded-lg px-3 py-2">
+            <p className="text-sm text-muted italic bg-surface-2/30 rounded-lg px-3 py-2">
               💬 {trip.comment}
             </p>
           )}
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-zinc-500">Tankkosten</p>
-            <div className="flex justify-between bg-zinc-800/30 rounded-lg px-3 py-2 text-sm">
-              <span className="text-zinc-400">
+            <p className="text-xs font-medium text-muted">Tankkosten</p>
+            <div className="flex justify-between bg-surface-2/30 rounded-lg px-3 py-2 text-sm">
+              <span className="text-muted">
                 {totalKm.toFixed(1)} km · {trip.consumptionPer100km?.toFixed(1) ?? "8.0"} L/100 km
               </span>
-              <span className="font-medium text-green-400">{formatEuro(fuelCost)}</span>
+              <span className="font-medium text-success">{formatEuro(fuelCost)}</span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-zinc-500">Mitfahrer & Abrechnung</p>
+            <p className="text-xs font-medium text-muted">Mitfahrer & Abrechnung</p>
             {!hasPassengers ? (
-              <p className="text-sm text-zinc-500">Keine Mitfahrer – keine Schulden, nur dokumentierte Fahrtkosten.</p>
+              <p className="text-sm text-muted">Keine Mitfahrer – keine Schulden, nur dokumentierte Fahrtkosten.</p>
             ) : (
               [...new Map(
                 trip.participations.map((p) => [
@@ -153,12 +153,12 @@ export default function TripDetailModal({
                   },
                 ])
               ).values()].map((p) => (
-                <div key={p.userId} className="flex items-center justify-between bg-zinc-800/30 rounded-lg px-3 py-2">
+                <div key={p.userId} className="flex items-center justify-between bg-surface-2/30 rounded-lg px-3 py-2">
                   <div className="flex items-center gap-2">
                     <Avatar name={`${p.firstName} ${p.lastName}`} size="sm" />
                     <div>
-                      <p className="text-sm text-zinc-300">{p.firstName} {p.lastName}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-sm text-ink">{p.firstName} {p.lastName}</p>
+                      <p className="text-xs text-muted">
                         {trip.participations
                           .filter((x) => x.userId === p.userId)
                           .map((x) => (x.direction === "OUTBOUND" ? "Hin" : "Rück"))

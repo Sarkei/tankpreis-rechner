@@ -74,7 +74,7 @@ export function TripForm({
   if (persons.length === 0) {
     return (
       <Card className="p-5">
-        <p className="text-sm text-zinc-400">Lege zuerst oben Personen an – danach kannst du Fahrten eintragen.</p>
+        <p className="text-sm text-muted">Lege zuerst oben Personen an – danach kannst du Fahrten eintragen.</p>
       </Card>
     );
   }
@@ -89,8 +89,8 @@ export function TripForm({
   return (
     <Card className="p-4">
       <div className="mb-4 flex items-center gap-2">
-        <Fuel className="h-4 w-4 text-blue-400" />
-        <h2 className="text-sm font-semibold text-zinc-200">Neue Fahrt</h2>
+        <Fuel className="h-4 w-4 text-accent" />
+        <h2 className="text-sm font-semibold text-ink">Neue Fahrt</h2>
       </div>
 
       <form onSubmit={submit} className="space-y-4">
@@ -158,7 +158,7 @@ export function TripForm({
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">Mitfahrer</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-muted">Mitfahrer</span>
           <div className="flex flex-wrap gap-2">
             {persons
               .filter((person) => person.id !== activeDriverId)
@@ -172,8 +172,8 @@ export function TripForm({
                     className={
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors " +
                       (active
-                        ? "border-blue-500 bg-blue-600/20 text-blue-200"
-                        : "border-zinc-700 bg-zinc-800 text-zinc-300 hover:border-zinc-500")
+                        ? "border-accent bg-accent/20 text-accent-ink"
+                        : "border-line-strong bg-surface-2 text-ink hover:border-line-strong")
                     }
                   >
                     {active && <Check className="h-3.5 w-3.5" />}
@@ -181,25 +181,25 @@ export function TripForm({
                   </button>
                 );
               })}
-            {persons.length === 1 && <span className="text-sm text-zinc-500">Nur der Fahrer ist unterwegs.</span>}
+            {persons.length === 1 && <span className="text-sm text-muted">Nur der Fahrer ist unterwegs.</span>}
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-sm">
+        <div className="rounded-xl border border-line bg-bg p-3 text-sm">
           {!price ? (
-            <p className="text-amber-400">
+            <p className="text-warn">
               Kein Tankpreis verfügbar – prüfe die Einstellungen (PLZ, Preis).
             </p>
           ) : preview ? (
             <div className="space-y-1">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-zinc-400">
+                <span className="text-muted">
                   {preview.parts.map((part) => `${part.label} ${part.km} km`).join(" · ")} ·{" "}
                   {pricePerLiter(price)}/l
                 </span>
-                <span className="font-semibold text-zinc-100">{eur(preview.total)}</span>
+                <span className="font-semibold text-ink">{eur(preview.total)}</span>
               </div>
-              <div className="flex items-baseline justify-between gap-3 text-xs text-zinc-500">
+              <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
                 <span>{preview.occupants} Insassen · Sprit durch alle geteilt</span>
                 <span>
                   je <span className="font-medium text-emerald-400">{eur(preview.share)}</span>
@@ -207,7 +207,7 @@ export function TripForm({
               </div>
             </div>
           ) : (
-            <p className="text-zinc-500">Kilometer eintragen – die Kosten werden automatisch berechnet.</p>
+            <p className="text-muted">Kilometer eintragen – die Kosten werden automatisch berechnet.</p>
           )}
         </div>
 

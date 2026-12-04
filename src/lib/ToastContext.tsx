@@ -47,17 +47,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   };
 
   const icons = {
-    success: <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />,
-    error: <XCircle className="w-5 h-5 text-red-400 shrink-0" />,
+    success: <CheckCircle className="w-5 h-5 text-success shrink-0" />,
+    error: <XCircle className="w-5 h-5 text-danger shrink-0" />,
     warning: <AlertCircle className="w-5 h-5 text-yellow-400 shrink-0" />,
-    info: <Info className="w-5 h-5 text-blue-400 shrink-0" />,
+    info: <Info className="w-5 h-5 text-accent shrink-0" />,
   };
 
   const colors = {
-    success: "bg-zinc-900 border-green-500/50",
-    error: "bg-zinc-900 border-red-500/50",
-    warning: "bg-zinc-900 border-yellow-500/50",
-    info: "bg-zinc-900 border-blue-500/50",
+    success: "bg-surface border-green-500/50",
+    error: "bg-surface border-red-500/50",
+    warning: "bg-surface border-yellow-500/50",
+    info: "bg-surface border-blue-500/50",
   };
 
   return (
@@ -70,12 +70,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             className={`flex items-start gap-3 p-4 rounded-xl border shadow-xl pointer-events-auto toast-enter ${colors[t.type]}`}
           >
             {icons[t.type]}
-            <p className="text-sm text-zinc-200 flex-1">{t.message}</p>
+            <p className="text-sm text-ink flex-1">{t.message}</p>
             <button
               onClick={() =>
                 setToasts((prev) => prev.filter((x) => x.id !== t.id))
               }
-              className="text-zinc-500 hover:text-zinc-300"
+              className="text-zinc-500 hover:text-ink"
             >
               <X className="w-4 h-4" />
             </button>

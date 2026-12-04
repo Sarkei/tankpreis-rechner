@@ -27,8 +27,8 @@ export function PersonBar({
   return (
     <Card className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-zinc-200">Personen</h2>
-        <span className="text-xs text-zinc-500">{persons.length}</span>
+        <h2 className="text-sm font-semibold text-ink">Personen</h2>
+        <span className="text-xs text-muted">{persons.length}</span>
       </div>
 
       {persons.length > 0 ? (
@@ -36,15 +36,15 @@ export function PersonBar({
           {persons.map((person) => (
             <span
               key={person.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800 py-1 pl-2.5 pr-1.5 text-sm text-zinc-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface-2 py-1 pl-2.5 pr-1.5 text-sm text-ink"
             >
-              <UserRound className="h-3.5 w-3.5 text-zinc-500" />
+              <UserRound className="h-3.5 w-3.5 text-muted" />
               {person.name}
               <button
                 type="button"
                 onClick={() => onDelete(person)}
                 aria-label={`${person.name} entfernen`}
-                className="rounded-full p-1 text-zinc-500 hover:bg-zinc-700 hover:text-red-400"
+                className="rounded-full p-1 text-muted hover:bg-surface-3 hover:text-danger"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -52,7 +52,7 @@ export function PersonBar({
           ))}
         </div>
       ) : (
-        <p className="mb-3 text-sm text-zinc-500">Noch niemand angelegt – füge unten die ersten Namen hinzu.</p>
+        <p className="mb-3 text-sm text-muted">Noch niemand angelegt – füge unten die ersten Namen hinzu.</p>
       )}
 
       <form onSubmit={submit} className="flex gap-2">

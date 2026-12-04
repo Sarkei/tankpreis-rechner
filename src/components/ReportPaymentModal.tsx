@@ -41,14 +41,14 @@ export default function ReportPaymentModal({
   return (
     <Modal isOpen onClose={onClose} title="Zahlung melden">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-muted">
           An:{" "}
-          <strong className="text-zinc-200">
+          <strong className="text-ink">
             {debt.creditor.firstName} {debt.creditor.lastName}
           </strong>
-          <span className="ml-2 text-zinc-500">({debt.groupName})</span>
+          <span className="ml-2 text-muted">({debt.groupName})</span>
         </p>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted">
           Offen:{" "}
           <strong className="text-orange-400">{formatEuro(debt.openAmount)}</strong>
         </p>

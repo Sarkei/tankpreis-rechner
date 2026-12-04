@@ -347,14 +347,14 @@ export function TripFormModal({
           placeholder="1.899" required
           hint={groupDefaults.defaultFuelPrice != null && !editTrip ? "Vorausgefüllt aus Gruppen-Einstellungen" : undefined} />
 
-        <div className="space-y-3 bg-zinc-800/30 rounded-xl p-4 border border-zinc-700/50">
+        <div className="space-y-3 bg-surface-2/30 rounded-xl p-4 border border-line-strong/50">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-zinc-300">🡒 Hinweg</p>
+            <p className="text-sm font-medium text-ink">🡒 Hinweg</p>
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={form.outboundEnabled}
                 onChange={(e) => setForm((p) => ({ ...p, outboundEnabled: e.target.checked }))}
-                className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-blue-600" />
-              <span className="text-xs text-zinc-500">Hinweg gefahren</span>
+                className="w-4 h-4 rounded border-line-strong bg-surface-2 text-accent" />
+              <span className="text-xs text-muted">Hinweg gefahren</span>
             </label>
           </div>
           {form.outboundEnabled && (
@@ -374,14 +374,14 @@ export function TripFormModal({
           )}
         </div>
 
-        <div className="space-y-3 bg-zinc-800/30 rounded-xl p-4 border border-zinc-700/50">
+        <div className="space-y-3 bg-surface-2/30 rounded-xl p-4 border border-line-strong/50">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-zinc-300">🡐 Rückweg</p>
+            <p className="text-sm font-medium text-ink">🡐 Rückweg</p>
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={form.returnEnabled}
                 onChange={(e) => setForm((p) => ({ ...p, returnEnabled: e.target.checked }))}
-                className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-blue-600" />
-              <span className="text-xs text-zinc-500">Rückweg gefahren</span>
+                className="w-4 h-4 rounded border-line-strong bg-surface-2 text-accent" />
+              <span className="text-xs text-muted">Rückweg gefahren</span>
             </label>
           </div>
           {form.returnEnabled && (
@@ -393,8 +393,8 @@ export function TripFormModal({
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={form.samePassengers}
                     onChange={(e) => setForm((p) => ({ ...p, samePassengers: e.target.checked }))}
-                    className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-blue-600" />
-                  <span className="text-xs text-zinc-400">Gleiche Mitfahrer wie Hinweg</span>
+                    className="w-4 h-4 rounded border-line-strong bg-surface-2 text-accent" />
+                  <span className="text-xs text-muted">Gleiche Mitfahrer wie Hinweg</span>
                 </label>
               )}
               {!form.samePassengers && (
@@ -412,26 +412,26 @@ export function TripFormModal({
         </div>
 
         {(previewLoading || preview) && (
-          <div className="bg-blue-900/20 border border-blue-800/50 rounded-xl p-4 space-y-2">
-            <p className="text-sm font-medium text-blue-300">💡 Kostenvorschau</p>
+          <div className="bg-accent-soft border border-accent/30 rounded-xl p-4 space-y-2">
+            <p className="text-sm font-medium text-accent-ink">💡 Kostenvorschau</p>
             {previewLoading ? (
-              <p className="text-xs text-zinc-500">Berechne…</p>
+              <p className="text-xs text-muted">Berechne…</p>
             ) : preview && (
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-zinc-300">Fahrtkosten gesamt</span>
-                  <span className="font-semibold text-green-400">{formatEuro(preview.totalFuelCost)}</span>
+                  <span className="text-ink">Fahrtkosten gesamt</span>
+                  <span className="font-semibold text-success">{formatEuro(preview.totalFuelCost)}</span>
                 </div>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-muted">
                   {preview.consumptionPer100km.toFixed(1)} L/100 km · keine Schulden ohne Mitfahrer
                 </p>
                 {preview.participantCosts.length > 0 && (
-                  <div className="space-y-1 pt-2 border-t border-blue-800/40">
-                    <p className="text-xs text-zinc-500">Aufteilung Mitfahrer</p>
+                  <div className="space-y-1 pt-2 border-t border-accent/30/40">
+                    <p className="text-xs text-muted">Aufteilung Mitfahrer</p>
                     {preview.participantCosts.map((pc) => (
                       <div key={pc.userId} className="flex justify-between text-sm">
-                        <span className="text-zinc-400">{pc.name}</span>
-                        <span className="font-medium text-blue-300">{formatEuro(pc.amount)}</span>
+                        <span className="text-muted">{pc.name}</span>
+                        <span className="font-medium text-accent-ink">{formatEuro(pc.amount)}</span>
                       </div>
                     ))}
                   </div>
@@ -469,8 +469,8 @@ function PassengerSelect({
   if (members.length === 0) {
     return (
       <div className="space-y-1">
-        <p className="text-xs font-medium text-zinc-400">{label}</p>
-        <p className="text-xs text-zinc-500 bg-zinc-800/50 border border-zinc-700/50 rounded-lg p-2">
+        <p className="text-xs font-medium text-muted">{label}</p>
+        <p className="text-xs text-muted bg-surface-2/50 border border-line-strong/50 rounded-lg p-2">
           Noch keine Mitfahrer in dieser Gruppe. Du kannst die Fahrt trotzdem speichern und
           Mitfahrer später per Bearbeiten hinzufügen.
         </p>
@@ -480,12 +480,12 @@ function PassengerSelect({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-zinc-400">{label}</p>
+        <p className="text-xs font-medium text-muted">{label}</p>
         <div className="flex gap-2">
           <button type="button" onClick={onSelectAll}
-            className="text-xs text-blue-400 hover:text-blue-300">Alle</button>
+            className="text-xs text-accent hover:text-accent-ink">Alle</button>
           <button type="button" onClick={onClearAll}
-            className="text-xs text-zinc-500 hover:text-zinc-300">Keine</button>
+            className="text-xs text-muted hover:text-ink">Keine</button>
         </div>
       </div>
       <div className="space-y-1.5">
@@ -497,18 +497,18 @@ function PassengerSelect({
               className={clsx(
                 "flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-all",
                 checked
-                  ? "border-blue-500 bg-blue-500/10"
-                  : "border-zinc-700 bg-zinc-800/60 hover:border-zinc-500"
+                  ? "border-accent bg-accent/10"
+                  : "border-line-strong bg-surface-2/60 hover:border-line-strong"
               )}
             >
               <input
                 type="checkbox"
                 checked={checked}
                 onChange={() => onToggle(m.id)}
-                className="w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-blue-600 shrink-0"
+                className="w-4 h-4 rounded border-line-strong bg-surface-2 text-accent shrink-0"
               />
               <Avatar name={`${m.firstName} ${m.lastName}`} size="sm" />
-              <span className="text-sm text-zinc-200">{m.firstName} {m.lastName}</span>
+              <span className="text-sm text-ink">{m.firstName} {m.lastName}</span>
             </label>
           );
         })}

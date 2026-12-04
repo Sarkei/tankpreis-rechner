@@ -107,26 +107,26 @@ export default function TripCalendar() {
     <>
       <Card className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-zinc-300 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-blue-400" />
+          <h2 className="text-sm font-medium text-ink flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-accent" />
             Fahrtenkalender
           </h2>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={prevMonth}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+              className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-2"
               aria-label="Vorheriger Monat"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <span className="text-sm font-medium text-zinc-200 min-w-[8rem] text-center">
+            <span className="text-sm font-medium text-ink min-w-[8rem] text-center">
               {MONTH_NAMES[month - 1]} {year}
             </span>
             <button
               type="button"
               onClick={nextMonth}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+              className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-2"
               aria-label="Nächster Monat"
             >
               <ChevronRight className="w-5 h-5" />
@@ -140,7 +140,7 @@ export default function TripCalendar() {
           <>
             <div className="grid grid-cols-7 gap-1 text-center">
               {WEEKDAYS.map((wd) => (
-                <div key={wd} className="text-xs font-medium text-zinc-500 py-1">{wd}</div>
+                <div key={wd} className="text-xs font-medium text-muted py-1">{wd}</div>
               ))}
             </div>
             <div className="grid grid-cols-7 gap-1">
@@ -161,14 +161,14 @@ export default function TripCalendar() {
                     className={clsx(
                       "min-h-[4.5rem] rounded-lg border p-1 text-left transition-colors",
                       hasTrips
-                        ? "border-zinc-600 bg-zinc-800/50 hover:border-blue-500/60 hover:bg-blue-900/20 cursor-pointer"
-                        : "border-zinc-800/50 bg-zinc-900/30 cursor-default",
-                      isToday && "ring-1 ring-blue-500/50"
+                        ? "border-line-strong bg-surface-2/50 hover:border-accent/60 hover:bg-accent-soft cursor-pointer"
+                        : "border-line/50 bg-surface/30 cursor-default",
+                      isToday && "ring-1 ring-accent/50"
                     )}
                   >
                     <span className={clsx(
                       "text-xs font-medium",
-                      isToday ? "text-blue-400" : "text-zinc-400"
+                      isToday ? "text-accent" : "text-muted"
                     )}>
                       {cell.day}
                     </span>
@@ -177,17 +177,17 @@ export default function TripCalendar() {
                         {dayTrips.slice(0, 2).map((t) => (
                           <p
                             key={t.id}
-                            className="text-[10px] leading-tight text-zinc-300 truncate"
+                            className="text-[10px] leading-tight text-ink truncate"
                             title={`${t.driver.firstName} ${t.driver.lastName} · ${t.groupName}`}
                           >
-                            <span className="text-blue-400 font-medium">
+                            <span className="text-accent font-medium">
                               {driverShort(t.driver.firstName, t.driver.lastName)}
                             </span>
-                            <span className="text-zinc-500"> · {t.groupName}</span>
+                            <span className="text-muted"> · {t.groupName}</span>
                           </p>
                         ))}
                         {dayTrips.length > 2 && (
-                          <p className="text-[10px] text-zinc-500">+{dayTrips.length - 2} weitere</p>
+                          <p className="text-[10px] text-muted">+{dayTrips.length - 2} weitere</p>
                         )}
                       </div>
                     )}
@@ -195,7 +195,7 @@ export default function TripCalendar() {
                 );
               })}
             </div>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted">
               Tippe auf einen Tag mit Fahrten, um Details zu sehen · Fahrer-Kürzel in Blau
             </p>
           </>
@@ -205,7 +205,7 @@ export default function TripCalendar() {
       {selectedDay && dayTripsForPicker.length > 1 && createPortal(
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60">
           <Card className="w-full max-w-sm space-y-3">
-            <p className="font-medium text-zinc-200">
+            <p className="font-medium text-ink">
               Fahrten am {new Date(selectedDay + "T12:00:00").toLocaleDateString("de-DE")}
             </p>
             <div className="space-y-2">
@@ -214,10 +214,10 @@ export default function TripCalendar() {
                   key={t.id}
                   type="button"
                   onClick={() => { setSelectedDay(null); setSelectedTrip(t); }}
-                  className="w-full text-left p-3 rounded-xl bg-zinc-800/50 hover:bg-zinc-800 border border-zinc-700"
+                  className="w-full text-left p-3 rounded-xl bg-surface-2/50 hover:bg-surface-2 border border-line-strong"
                 >
-                  <p className="text-sm text-zinc-200">{t.groupName}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-sm text-ink">{t.groupName}</p>
+                  <p className="text-xs text-muted">
                     Fahrer: {t.driver.firstName} {t.driver.lastName}
                     {((t.outboundKm ?? 0) + (t.returnKm ?? 0)) > 0 &&
                       ` · ${((t.outboundKm ?? 0) + (t.returnKm ?? 0)).toFixed(1)} km`}
@@ -228,7 +228,7 @@ export default function TripCalendar() {
             <button
               type="button"
               onClick={() => setSelectedDay(null)}
-              className="w-full text-sm text-zinc-400 hover:text-zinc-200 py-2"
+              className="w-full text-sm text-muted hover:text-ink py-2"
             >
               Schließen
             </button>

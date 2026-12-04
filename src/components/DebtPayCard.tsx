@@ -48,16 +48,16 @@ export default function DebtPayCard({
             size="md"
           />
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-zinc-100 truncate">
+            <p className="font-semibold text-ink truncate">
               {debt.creditor.firstName} {debt.creditor.lastName}
             </p>
-            <p className="text-xs text-zinc-500 truncate">{debt.groupName}</p>
+            <p className="text-xs text-muted truncate">{debt.groupName}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-zinc-500">Offen</p>
+            <p className="text-xs text-muted">Offen</p>
             <p className="text-2xl font-bold text-orange-400">
               {formatEuro(debt.openAmount)}
             </p>
@@ -76,7 +76,7 @@ export default function DebtPayCard({
         {debt.creditor.iban ? (
           <CopyIbanButton iban={debt.creditor.iban} />
         ) : (
-          <p className="text-xs text-amber-500/90 bg-amber-950/30 border border-amber-900/40 rounded-lg px-3 py-2">
+          <p className="text-xs text-warn/90 bg-warn-soft/30 border border-warn/40/40 rounded-lg px-3 py-2">
             Keine IBAN hinterlegt – bitte den Fahrer nach den Kontodaten fragen.
           </p>
         )}
@@ -84,7 +84,7 @@ export default function DebtPayCard({
         <button
           type="button"
           onClick={() => setShowAdjust(true)}
-          className="text-xs text-zinc-500 hover:text-zinc-300 w-full text-center py-1"
+          className="text-xs text-muted hover:text-ink w-full text-center py-1"
         >
           Anderen Betrag melden
         </button>

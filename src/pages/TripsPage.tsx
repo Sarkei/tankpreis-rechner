@@ -121,7 +121,7 @@ export default function TripsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-zinc-100">Fahrten</h1>
+        <h1 className="text-xl font-bold text-ink">Fahrten</h1>
         {canLogTrips && (
           <Button icon={<Plus className="w-4 h-4" />} onClick={openTripForm}>
             Fahrt eintragen
@@ -141,20 +141,20 @@ export default function TripsPage() {
         <div className="space-y-8">
           {groupTrips.map(({ group, trips }) => (
             <section key={group.id} className="space-y-3">
-              <div className="flex items-center gap-3 pb-1 border-b border-zinc-800">
-                <div className="w-9 h-9 bg-blue-600/20 rounded-xl flex items-center justify-center shrink-0">
-                  <Users className="w-4 h-4 text-blue-400" />
+              <div className="flex items-center gap-3 pb-1 border-b border-line">
+                <div className="w-9 h-9 bg-accent/20 rounded-xl flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4 text-accent" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-semibold text-zinc-100 truncate">{group.name}</h2>
-                  <p className="text-xs text-zinc-500">
+                  <h2 className="font-semibold text-ink truncate">{group.name}</h2>
+                  <p className="text-xs text-muted">
                     {trips.length === 1 ? "1 Fahrt" : `${trips.length} Fahrten`}
                   </p>
                 </div>
               </div>
 
               {trips.length === 0 ? (
-                <p className="text-sm text-zinc-500 py-2 pl-1">Noch keine Fahrten in dieser Gruppe.</p>
+                <p className="text-sm text-muted py-2 pl-1">Noch keine Fahrten in dieser Gruppe.</p>
               ) : (
                 <div className="space-y-3">
                   {trips.map((trip) => (
@@ -218,24 +218,24 @@ function TripCard({
   return (
     <Card className="space-y-3">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center shrink-0">
-          <MapPin className="w-5 h-5 text-blue-400" />
+        <div className="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center shrink-0">
+          <MapPin className="w-5 h-5 text-accent" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-semibold text-zinc-100">{formatDate(trip.tripDate)}</p>
+            <p className="font-semibold text-ink">{formatDate(trip.tripDate)}</p>
             <div className="flex items-center gap-1">
               {canDelete && (
-                <button onClick={onDelete} className="p-1.5 text-zinc-600 hover:text-red-400 hover:bg-zinc-800 rounded-lg transition-colors">
+                <button onClick={onDelete} className="p-1.5 text-muted hover:text-danger hover:bg-surface-2 rounded-lg transition-colors">
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
-              <button onClick={onToggle} className="p-1.5 text-zinc-500 hover:text-zinc-300">
+              <button onClick={onToggle} className="p-1.5 text-muted hover:text-ink">
                 {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
             </div>
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted">
             {totalKm.toFixed(1)} km ·{" "}
             {trip.outboundKm ? `Hin ${trip.outboundKm.toFixed(1)}` : ""}
             {trip.outboundKm && trip.returnKm ? " · " : ""}
@@ -248,32 +248,32 @@ function TripCard({
               <Avatar key={p.userId} name={`${p.firstName} ${p.lastName}`} size="sm" />
             ))}
             {uniqueParticipants.length > 4 && (
-              <span className="text-xs text-zinc-500">+{uniqueParticipants.length - 4}</span>
+              <span className="text-xs text-muted">+{uniqueParticipants.length - 4}</span>
             )}
           </div>
         </div>
         <div className="text-right shrink-0">
-          <p className="font-bold text-green-400">{formatEuro(fuelCost)}</p>
-          <p className="text-xs text-zinc-500">
+          <p className="font-bold text-success">{formatEuro(fuelCost)}</p>
+          <p className="text-xs text-muted">
             {hasPassengers ? `Fahrtkosten · ${formatEuro(billableTotal)} abrechenbar` : "Fahrtkosten · privat"}
           </p>
         </div>
       </div>
 
       {trip.comment && (
-        <p className="text-xs text-zinc-500 italic">💬 {trip.comment}</p>
+        <p className="text-xs text-muted italic">💬 {trip.comment}</p>
       )}
 
       {expanded && (
-        <div className="pt-3 border-t border-zinc-800 space-y-2">
-          <p className="text-xs font-medium text-zinc-500">Kosten</p>
-          <div className="flex justify-between text-sm bg-zinc-800/30 rounded-lg px-3 py-2">
-            <span className="text-zinc-400">Tankkosten (Strecke × Verbrauch)</span>
-            <span className="font-medium text-green-400">{formatEuro(fuelCost)}</span>
+        <div className="pt-3 border-t border-line space-y-2">
+          <p className="text-xs font-medium text-muted">Kosten</p>
+          <div className="flex justify-between text-sm bg-surface-2/30 rounded-lg px-3 py-2">
+            <span className="text-muted">Tankkosten (Strecke × Verbrauch)</span>
+            <span className="font-medium text-success">{formatEuro(fuelCost)}</span>
           </div>
           {hasPassengers ? (
             <>
-              <p className="text-xs font-medium text-zinc-500 pt-1">Aufteilung Mitfahrer</p>
+              <p className="text-xs font-medium text-muted pt-1">Aufteilung Mitfahrer</p>
               {[...new Map(
             trip.participations.map((p) => [
               p.userId,
@@ -287,8 +287,8 @@ function TripCard({
               <div className="flex items-center gap-2">
                 <Avatar name={`${p.firstName} ${p.lastName}`} size="sm" />
                 <div>
-                  <p className="text-sm text-zinc-300">{p.firstName} {p.lastName}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-sm text-ink">{p.firstName} {p.lastName}</p>
+                  <p className="text-xs text-muted">
                     {trip.participations.filter((x) => x.userId === p.userId).map((x) => x.direction === "OUTBOUND" ? "Hin" : "Rück").join(" + ")}
                   </p>
                 </div>
@@ -298,7 +298,7 @@ function TripCard({
           ))}
             </>
           ) : (
-            <p className="text-xs text-zinc-500 px-1">
+            <p className="text-xs text-muted px-1">
               Keine Mitfahrer – es werden keine Schulden angelegt. Die Fahrtkosten basieren auf
               {" "}{trip.consumptionPer100km?.toFixed(1) ?? "8.0"} L/100 km und {trip.fuelPriceUsed.toFixed(3)} €/L.
             </p>
@@ -334,7 +334,7 @@ function PassengerTripsView() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold text-zinc-100">Meine Fahrten</h1>
+      <h1 className="text-xl font-bold text-ink">Meine Fahrten</h1>
       {loading ? (
         <div className="space-y-3"><SkeletonCard /><SkeletonCard /></div>
       ) : trips.length === 0 ? (
@@ -343,13 +343,13 @@ function PassengerTripsView() {
         <div className="space-y-8">
           {grouped.map(([groupName, groupTripList]) => (
             <section key={groupName} className="space-y-3">
-              <div className="flex items-center gap-3 pb-1 border-b border-zinc-800">
-                <div className="w-9 h-9 bg-blue-600/20 rounded-xl flex items-center justify-center shrink-0">
-                  <Users className="w-4 h-4 text-blue-400" />
+              <div className="flex items-center gap-3 pb-1 border-b border-line">
+                <div className="w-9 h-9 bg-accent/20 rounded-xl flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4 text-accent" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-semibold text-zinc-100 truncate">{groupName}</h2>
-                  <p className="text-xs text-zinc-500">
+                  <h2 className="font-semibold text-ink truncate">{groupName}</h2>
+                  <p className="text-xs text-muted">
                     {groupTripList.length === 1 ? "1 Fahrt" : `${groupTripList.length} Fahrten`}
                   </p>
                 </div>
@@ -357,12 +357,12 @@ function PassengerTripsView() {
               <div className="space-y-3">
                 {groupTripList.map((t) => (
                   <Card key={t.id} className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center shrink-0">
-                      <MapPin className="w-5 h-5 text-blue-400" />
+                    <div className="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center shrink-0">
+                      <MapPin className="w-5 h-5 text-accent" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-zinc-200">{formatDate(t.tripDate)}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="font-medium text-ink">{formatDate(t.tripDate)}</p>
+                      <p className="text-xs text-muted">
                         {t.driverName} · {((t.outboundKm ?? 0) + (t.returnKm ?? 0)).toFixed(1)} km
                       </p>
                     </div>
