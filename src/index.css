@@ -174,12 +174,17 @@
  * Formular 750px tief, und man müsste erst scrollen, um sich anzumelden.
  */
 @media (max-width: 999px) {
+  /* Mobil zählt der Einstieg, nicht die Werbung: der lange Erklärtext und die
+     dritte Nutzenzeile fallen weg, damit Kopf + Formular in ein Bild passen. */
   .auth-vorschau { display: none; }
-  .auth-marke__lead { font-size: .88rem; }
-  .auth-marke__titel { font-size: clamp(1.35rem, 5.6vw, 1.7rem); max-width: 26ch; }
-  .auth-marke__punkte { gap: 6px; }
-  .auth-marke__punkte li { font-size: .84rem; }
+  .auth-marke { gap: 10px; padding: 18px 18px 20px; }
+  .auth-marke__lead { display: none; }
+  .auth-marke__titel { font-size: clamp(1.3rem, 5.4vw, 1.6rem); max-width: 26ch; }
+  .auth-marke__punkte { gap: 5px; margin-top: 2px; }
+  .auth-marke__punkte li { font-size: .82rem; }
   .auth-marke__punkte li:nth-child(3) { display: none; }
+  .auth-formular { padding-top: 18px; }
+  .auth-karte { padding: 20px; }
 }
 
 /* Feine Rasterlinien als Textur — zurückhaltend, kein Muster. */
@@ -442,7 +447,16 @@
 }
 .auth-fehler svg { flex: 0 0 auto; margin-top: 1px; color: var(--danger); }
 
-.auth-knopf { width: 100%; min-height: 46px; font-size: .94rem; }
+.auth-knopf {
+  width: 100%;
+  min-height: 46px;
+  font-size: .94rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  /* Der Stahl-Akzent ist leise — ohne Schatten liest man den Knopf als inaktiv. */
+  box-shadow: 0 1px 2px rgb(0 0 0 / .28), 0 6px 16px -8px rgb(0 0 0 / .45);
+}
+.auth-knopf:hover:not(:disabled) { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 22px -8px rgb(0 0 0 / .5); }
 
 .auth-spinner {
   width: 15px;
