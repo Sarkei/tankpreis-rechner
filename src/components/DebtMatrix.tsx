@@ -82,7 +82,7 @@ export function DebtMatrix({
                               onClick={() => onSettle(passenger.id, driver.id)}
                               title={`${passenger.name} hat ${driver.name} bezahlt`}
                               aria-label={`${passenger.name} hat ${driver.name} bezahlt`}
-                              className="rounded-md bg-surface-2 p-1 text-muted hover:bg-emerald-600 hover:text-white"
+                              className="grid h-11 w-11 place-items-center rounded-md bg-surface-2 text-muted transition hover:bg-success hover:text-on-accent"
                             >
                               <Check className="h-3.5 w-3.5" />
                             </button>
@@ -110,7 +110,7 @@ export function DebtMatrix({
                     {total > 0 && canSettle(passenger.id) ? (
                       <button
                         onClick={() => onSettle(passenger.id, null)}
-                        className="w-full whitespace-nowrap rounded-lg bg-surface-2 px-1.5 py-1.5 text-[11px] font-medium text-ink hover:bg-emerald-600 hover:text-white"
+                        className="flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-surface-2 px-2 text-[11.5px] font-semibold text-ink transition hover:bg-success hover:text-on-accent"
                       >
                         {eur(total)} zahlen
                       </button>
