@@ -110,7 +110,7 @@ export function TripList({
                     <button
                       onClick={() => onDelete(trip)}
                       aria-label="Fahrt löschen"
-                      className="rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-danger"
+                      className="grid h-11 w-11 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-danger"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
