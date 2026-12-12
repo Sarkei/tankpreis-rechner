@@ -1,8 +1,14 @@
-import { AlertTriangle, Car, Cog, HandCoins, LogOut, Plus, Route, ShieldCheck, TrendingUp } from "lucide-react";
+import {
+  HandCoins,
+  Plus,
+  Route,
+  Users,
+  UserRound,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { AppSettings, AppState, HomePlace, Person, Trip } from "./lib/calc.ts";
 import { ApiError, api, type TripPayload } from "./lib/api.ts";
-import { ageLabel, eur, pricePerLiter } from "./lib/format.ts";
+import { eur, kmLabel, pricePerLiter } from "./lib/format.ts";
 import { TripDialog } from "./components/TripDialog.tsx";
 import { TripList } from "./components/TripList.tsx";
 import { DebtMatrix } from "./components/DebtMatrix.tsx";
@@ -11,9 +17,19 @@ import { ConfirmDialog, type ConfirmState } from "./components/ConfirmDialog.tsx
 import { FilterMenu } from "./components/FilterMenu.tsx";
 import { AuthScreen } from "./pages/AuthScreen.tsx";
 import { AdminDialog } from "./pages/AdminDialog.tsx";
+import { PersonenPage } from "./pages/Personen.tsx";
+import { KontoPage } from "./pages/Konto.tsx";
 import { Button } from "./components/ui.tsx";
+import { AppShell, Kennzahlen, Seitenkopf } from "./design/AppShell.tsx";
 
-type Tab = "fahrten" | "zahlungen";
+type Tab = "fahrten" | "zahlungen" | "personen" | "konto";
+
+const PUNKTE = [
+  { id: "fahrten", label: "Fahrten", icon: <Route className="h-4 w-4" /> },
+  { id: "zahlungen", label: "Zahlungen", icon: <HandCoins className="h-4 w-4" /> },
+  { id: "personen", label: "Personen", icon: <Users className="h-4 w-4" /> },
+  { id: "konto", label: "Konto", icon: <UserRound className="h-4 w-4" /> },
+];
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
@@ -78,20 +94,29 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-muted">Lädt…</p>
+      <div className="app">
+        <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-3 px-5">
+          <div className="h-8 w-40 rounded-lg bg-surface-2" />
+          <div className="h-24 rounded-xl border border-line bg-surface" />
+          <div className="h-24 rounded-xl border border-line bg-surface" />
+          <p className="text-sm text-muted">Einen Moment…</p>
+        </div>
       </div>
     );
   }
 
   if (loadError && !state) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
-        <AlertTriangle className="h-8 w-8 text-warn" />
-        <p className="text-sm text-muted">{loadError}</p>
-        <button onClick={() => void load()} className="rounded-xl bg-accent px-4 py-2 text-sm text-white">
-          Erneut laden
-        </button>
+      <div className="app">
+        <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="text-sm text-muted">{loadError}</p>
+          <div className="flex gap-2">
+            <Button onClick={() => void load()}>Erneut laden</Button>
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Neu starten
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -113,6 +138,8 @@ export default function App() {
     if (passengerFilter !== null && !trip.passengers.some((p) => p.id === passengerFilter)) return false;
     return true;
   });
+
+  const kilometer = trips.reduce((sum, trip) => sum + trip.km, 0);
 
   async function addTrip(payload: TripPayload): Promise<boolean> {
     const result = await guard(() => api.addTrip(payload));
@@ -204,155 +231,158 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-16 pt-5">
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-xl font-semibold text-ink">
-            <Car className="h-5 w-5 text-accent" />
-            MitFahr.io
-          </h1>
-          <p className="mt-0.5 truncate text-xs text-muted">
-            {me ? `${me.firstName} ${me.lastName}${me.isAdmin ? " · Admin" : ""}` : "Fahrgemeinschaft abrechnen"}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {me?.isAdmin && (
-            <button
-              onClick={() => setAdminOpen(true)}
-              aria-label="Admin-Dashboard"
-              title="Admin-Dashboard"
-              className="rounded-xl border border-line bg-surface p-2.5 text-accent-ink hover:border-accent/30 hover:text-accent-ink"
-            >
-              <ShieldCheck className="h-5 w-5" />
-            </button>
-          )}
-          <button
-            onClick={() => setSettingsOpen(true)}
-            aria-label="Einstellungen"
-            className="rounded-xl border border-line bg-surface p-2.5 text-muted hover:border-line-strong hover:text-ink"
-          >
-            <Cog className="h-5 w-5" />
-          </button>
-          <button
-            onClick={() => void logout()}
-            aria-label="Abmelden"
-            title="Abmelden"
-            className="rounded-xl border border-line bg-surface p-2.5 text-muted hover:border-line-strong hover:text-danger"
-          >
-            <LogOut className="h-5 w-5" />
-          </button>
-        </div>
-      </header>
-
-      <button
-        onClick={() => setSettingsOpen(true)}
-        className="mb-4 flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-left hover:border-line-strong"
-      >
-        <div className="flex items-center gap-2 text-sm">
-          <TrendingUp className="h-4 w-4 text-emerald-400" />
-          <span className="font-medium text-ink">
-            {fuelPrice.price ? `${pricePerLiter(fuelPrice.price)}/l` : "kein Tankpreis"}
+    <AppShell
+      name="MitFahr"
+      unterzeile="Fahrgemeinschaft"
+      icon="/icon-192.png"
+      punkte={PUNKTE}
+      aktiv={tab}
+      onNavigate={(id) => setTab(id as Tab)}
+      rechts={
+        me ? (
+          <span className="hidden text-xs text-muted sm:inline">
+            {me.firstName} {me.lastName}
           </span>
-          <span className="text-muted">{fuelPrice.fuelLabel}</span>
-        </div>
-        <span className="text-xs text-muted">
-          {fuelPrice.source === "manual"
-            ? "manuell"
-            : fuelPrice.stale
-              ? "veraltet"
-              : ageLabel(fuelPrice.fetchedAt) || "PLZ prüfen"}
-        </span>
-      </button>
+        ) : null
+      }
+      onAbmelden={() => void logout()}
+      fussRechts={<span>{settings.consumption.toLocaleString("de-DE")} l/100 km · PLZ {settings.plz}</span>}
+    >
+      <div className="mx-auto w-full max-w-3xl pb-16">
+        {tab === "fahrten" && (
+          <>
+            <Seitenkopf
+              badge="Fahrgemeinschaft"
+              titel="Fahrten"
+              satz="Jede Fahrt wird nach Spritkosten geteilt. Was hier steht, schuldet dir oder du ihm."
+            />
+            <Kennzahlen
+              werte={[
+                { wert: eur(matrix.total), label: "noch offen", akzent: matrix.total > 0 },
+                { wert: String(trips.length), label: "Fahrten" },
+                { wert: kmLabel(kilometer), label: "zusammen" },
+              ]}
+            />
 
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
-        <button
-          onClick={() => setTab("fahrten")}
-          className={
-            "flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors " +
-            (tab === "fahrten" ? "bg-accent text-on-accent" : "text-muted hover:text-ink")
-          }
-        >
-          <Route className="h-4 w-4" />
-          Fahrten
-          <span className="text-xs opacity-70">{trips.length}</span>
-        </button>
-        <button
-          onClick={() => setTab("zahlungen")}
-          className={
-            "flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors " +
-            (tab === "zahlungen" ? "bg-accent text-on-accent" : "text-muted hover:text-ink")
-          }
-        >
-          <HandCoins className="h-4 w-4" />
-          Zahlungen
-          {matrix.total > 0 && <span className="text-xs opacity-70">{eur(matrix.total)}</span>}
-        </button>
-      </div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-line bg-surface p-1">
+                <FilterMenu label="Fahrer" options={driverOptions} value={driverFilter} onChange={setDriverFilter} />
+                <FilterMenu
+                  label="Mitfahrer"
+                  options={passengerOptions}
+                  value={passengerFilter}
+                  onChange={setPassengerFilter}
+                />
+                {(driverFilter !== null || passengerFilter !== null) && (
+                  <button
+                    onClick={() => {
+                      setDriverFilter(null);
+                      setPassengerFilter(null);
+                    }}
+                    className="rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-surface-2 hover:text-ink"
+                  >
+                    zurücksetzen
+                  </button>
+                )}
+              </div>
+              <Button onClick={() => setTripOpen(true)} className="shrink-0">
+                <Plus className="h-4 w-4" />
+                Fahrt
+              </Button>
+            </div>
 
-      {tab === "fahrten" ? (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1 rounded-xl bg-surface p-1">
-              <FilterMenu label="Fahrer" options={driverOptions} value={driverFilter} onChange={setDriverFilter} />
-              <FilterMenu
-                label="Mitfahrer"
-                options={passengerOptions}
-                value={passengerFilter}
-                onChange={setPassengerFilter}
-              />
-              {(driverFilter !== null || passengerFilter !== null) && (
+            {driverFilter === mePersonId && mePersonId !== null && (
+              <p className="mb-3 px-1 text-xs text-muted">Zeigt nur deine eigenen Fahrten als Fahrer.</p>
+            )}
+
+            {visibleTrips.length === 0 && trips.length > 0 && (driverFilter !== null || passengerFilter !== null) ? (
+              <div className="leer-filter">
+                <p className="leer-filter__text">Keine Fahrt passt zu diesen Filtern.</p>
                 <button
+                  type="button"
+                  className="leer-filter__reset"
                   onClick={() => {
                     setDriverFilter(null);
                     setPassengerFilter(null);
                   }}
-                  className="rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-surface-2 hover:text-ink"
                 >
-                  zurücksetzen
+                  Filter zurücksetzen
                 </button>
-              )}
-            </div>
-            <Button onClick={() => setTripOpen(true)} className="shrink-0">
-              <Plus className="h-4 w-4" />
-              Fahrt
-            </Button>
-          </div>
+              </div>
+            ) : visibleTrips.length === 0 ? (
+              <div className="rounded-xl border border-line bg-surface px-4 py-8 text-center">
+                <Route className="mx-auto h-6 w-6 text-muted" />
+                <p className="mt-3 text-sm text-muted">Noch keine Fahrt erfasst.</p>
+                <Button onClick={() => setTripOpen(true)} className="mt-4">
+                  <Plus className="h-4 w-4" />
+                  Erste Fahrt eintragen
+                </Button>
+              </div>
+            ) : (
+              <TripList
+                trips={visibleTrips}
+                onDelete={requestDeleteTrip}
+                canDelete={(trip) => Boolean(me?.isAdmin) || trip.driverId === mePersonId}
+                myPersonId={mePersonId}
+              />
+            )}
+          </>
+        )}
 
-          {driverFilter === mePersonId && mePersonId !== null && (
-            <p className="px-1 text-xs text-muted">Zeigt nur deine eigenen Fahrten als Fahrer.</p>
-          )}
-
-          {visibleTrips.length === 0 && trips.length > 0 && (driverFilter !== null || passengerFilter !== null) ? (
-            <div className="leer-filter">
-              <p className="leer-filter__text">Keine Fahrt passt zu diesen Filtern.</p>
-              <button
-                type="button"
-                className="leer-filter__reset"
-                onClick={() => {
-                  setDriverFilter(null);
-                  setPassengerFilter(null);
-                }}
-              >
-                Filter zurücksetzen
-              </button>
-            </div>
-          ) : (
-            <TripList
-              trips={visibleTrips}
-              onDelete={requestDeleteTrip}
-              canDelete={(trip) => Boolean(me?.isAdmin) || trip.driverId === mePersonId}
+        {tab === "zahlungen" && (
+          <>
+            <Seitenkopf
+              badge="Abrechnung"
+              titel="Zahlungen"
+              satz="Zeile: wer ausgelegt hat. Spalte: wer es schuldet. Antippen markiert als bezahlt."
+            />
+            <Kennzahlen
+              werte={[
+                { wert: eur(matrix.total), label: "offen gesamt", akzent: matrix.total > 0 },
+                { wert: String(matrix.drivers.length), label: "haben ausgelegt" },
+                { wert: String(matrix.passengers.length), label: "schulden etwas" },
+              ]}
+            />
+            <DebtMatrix
+              matrix={matrix}
+              onSettle={requestSettle}
+              canSettle={(debtorId) => Boolean(me?.isAdmin) || debtorId === mePersonId}
               myPersonId={mePersonId}
             />
-          )}
-        </div>
-      ) : (
-        <DebtMatrix
-          matrix={matrix}
-          onSettle={requestSettle}
-          canSettle={(debtorId) => Boolean(me?.isAdmin) || debtorId === mePersonId}
-          myPersonId={mePersonId}
-        />
-      )}
+          </>
+        )}
+
+        {tab === "personen" && (
+          <>
+            <Seitenkopf
+              badge="Fahrgemeinschaft"
+              titel="Personen"
+              satz="Wer fährt, wer fährt mit und bei wem noch etwas offen ist."
+            />
+            <PersonenPage persons={persons} trips={trips} matrix={matrix} me={me} />
+          </>
+        )}
+
+        {tab === "konto" && (
+          <>
+            <Seitenkopf
+              badge="Konto"
+              titel="Konto"
+              satz="Zuhause-Adresse, Preisquelle und Benachrichtigungen für dieses Gerät."
+            />
+            <KontoPage
+              me={me}
+              fuelPrice={fuelPrice}
+              busy={busy}
+              onRefresh={refreshPrice}
+              onSaveHome={saveHome}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onOpenAdmin={me?.isAdmin ? () => setAdminOpen(true) : undefined}
+              onLogout={logout}
+            />
+          </>
+        )}
+      </div>
 
       <TripDialog
         open={tripOpen}
@@ -400,6 +430,6 @@ export default function App() {
           </div>
         </div>
       )}
-    </div>
+    </AppShell>
   );
 }

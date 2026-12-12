@@ -136,6 +136,15 @@ async function startServer() {
     })
   );
 
+  // Welche Fassung läuft — ohne diesen Endpunkt bleibt „deployt?" eine Vermutung.
+  app.get("/api/version", (_req, res) => {
+    res.json({
+      name: "mitfahr-io",
+      version: process.env.APP_VERSION ?? "0.0.0",
+      sha: process.env.GIT_SHA ?? "dev",
+    });
+  });
+
   // ── Anmeldung ─────────────────────────────────────────────────────────────
   app.post(
     "/api/auth/register",

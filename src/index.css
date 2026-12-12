@@ -1,9 +1,12 @@
 /* === FARBEN AUS DEM KIT (knowledge/design-system/kit) === */
 @import './design/farben.css';
 /* Farben kommen ab hier aus knowledge/design-system/kit/paletten.json.
-   Das Gerüst (geruest.css) bleibt bewusst draußen — diese App hat eigene Komponenten. */
+   Das Gerüst (geruest.css) kam mit 2.0.0 dazu: Kopfzeile, Navigation und
+   Kennzahlen sind damit in allen Apps gleich aufgebaut. Es bringt keine
+   Zurücksetzungen mit, nur die .app-Klassen — Tailwind bleibt unberührt. */
 
 @import "tailwindcss";
+@import './design/geruest.css';
 
 /*
  * Brücke zwischen Design-Kit und Tailwind.
