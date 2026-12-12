@@ -4,6 +4,25 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.0.2] — 12.12.2026
+
+### Geändert
+- Neues App-Symbol: ein Wagen über der Straße, gezeichnet aus einer Quelle
+  (`scripts/icons-bauen.py`) für Favicon, PWA, Apple, Launcher, Splash und
+  Benachrichtigung. Die Fläche ist der Stahl-Verlauf der Palette, das Motiv in Tinte.
+- Echte `maskable`-Symbole statt der quadratischen `any`-Datei; Manifest-Farben sind
+  jetzt der App-Hintergrund (`#0d1416`) statt eines Fremdwerts.
+- Kopfzeile: `apple-touch-icon` zeigt auf das PNG (Apple liest kein SVG), dazu
+  32-px-Favicon und Manifest-Link, der vorher fehlte.
+
+
+### Hinzugefügt
+- Offline-Fähigkeit: Die App startet ohne Netz und zeigt eine klare Meldung
+  statt der Browser-Fehlerseite.
+
+### Geändert
+- Dokumentation auf den gemeinsamen Standard, CI und Dependabot ergänzt.
+
 ## [2.0.1] — 12.12.2026
 
 ### Behoben
@@ -39,13 +58,6 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
   baut jetzt aus dem Repo und startet im Compose-Verzeichnis.
 
 ## [Unreleased]
-
-### Hinzugefügt
-- Offline-Fähigkeit: Die App startet ohne Netz und zeigt eine klare Meldung
-  statt der Browser-Fehlerseite.
-
-### Geändert
-- Dokumentation auf den gemeinsamen Standard, CI und Dependabot ergänzt.
 
 ## [0.1.0] — 03.12.2026
 

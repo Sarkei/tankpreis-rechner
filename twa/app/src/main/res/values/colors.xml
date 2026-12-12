@@ -2,5 +2,5 @@
 <resources>
     <!-- Nur der Shortcut-Hintergrund; colorPrimary und Verwandte kommen aus
          build.gradle (resValue) — doppelt gesetzt waere es ein Baufehler. -->
-    <color name="shortcut_background">#FBF7F2</color>
+    <color name="shortcut_background">#a9bcc2</color>
 </resources>

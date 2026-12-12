@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect x="16" y="16" width="480" height="480" rx="112" fill="#93a7ae" stroke="#69787d" stroke-width="6"/><g><rect x="96" y="232" width="320" height="98" rx="26" fill="#111614"/><polygon points="160,232 200,166 312,166 352,232" fill="#111614"/><circle cx="172" cy="342" r="32" fill="#111614"/><circle cx="340" cy="342" r="32" fill="#111614"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="grund" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#a9bcc2"/>
+      <stop offset="1" stop-color="#6b818a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#grund)"/>
+  <rect x="4" y="4" width="504" height="504" rx="92" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+  <g transform="translate(41 41) scale(0.8)">
+    <polygon points="134,260 188,172 324,172 378,260" fill="#0a1012"/>
+    <rect x="46" y="252" width="420" height="92" rx="38" fill="#0a1012"/>
+    <circle cx="168" cy="340" r="56" fill="#0a1012"/>
+    <circle cx="344" cy="340" r="56" fill="#0a1012"/>
+  </g>
+</svg>
