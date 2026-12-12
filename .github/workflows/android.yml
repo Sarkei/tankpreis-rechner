@@ -3,22 +3,28 @@ name: Android-APK
 # Baut bei jedem Tag v* eine installierbare APK und hängt sie ans Release.
 # Manuell über "Run workflow" ebenfalls möglich (dann nur Artefakt).
 #
-# Warum so umständlich: In `twa/` liegt nur das Manifest, kein Gradle-Projekt.
-# `bubblewrap build` erzeugt es bei jedem Lauf neu und fragt dabei interaktiv
-# (SDK-Pfad, Projekt neu erzeugen, Signatur). In der CI muss jede Frage eine
-# Antwort haben, sonst bricht der Lauf genau dort ab — so ist 2.0.0 ohne APK
-# geblieben. Deshalb: SDK samt Lizenzen vorbereiten, Fragen mit `yes` beantworten,
-# Version aus dem Tag, Signatur explizit.
+# Der Weg ist bewusst Gradle statt "bubblewrap build": das Android-Projekt in
+# twa/ ist fertig eingecheckt. bubblewrap würde es bei jedem Lauf neu erzeugen
+# und dabei interaktiv nach Projekt, SDK und Signatur fragen — in der CI nicht
+# beantwortbar, genau daran ist 2.0.0 ohne APK geblieben. Version kommt aus dem
+# Tag, signiert wird explizit mit apksigner.
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
-# Ohne diesen Block hat GITHUB_TOKEN nur Leserecht und "Ans Release hängen"
-# scheitert mit 403 — der Build läuft durch, die APK fehlt aber am Release.
+# Ohne diesen Block hat GITHUB_TOKEN nur Leserecht und „Ans Release hängen"
+# scheitert mit 403 — der Build selbst läuft durch, die APK fehlt aber am
+# Release.
 permissions:
   contents: write
+
+# Android und Windows legen dasselbe Release an. Laufen beide gleichzeitig,
+# verliert einer den Wettlauf (422 already_exists). Deshalb nacheinander.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   apk:
@@ -27,14 +33,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Gradle zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('twa/**/*.gradle', 'twa/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Android-SDK bereitstellen
         run: |
@@ -46,7 +57,8 @@ jobs:
           python3 -m zipfile -e /tmp/cmdline.zip "$SDK/cmdline-tools"
           rm -rf "$SDK/cmdline-tools/latest"
           mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
-          # python -m zipfile verliert die Ausführungsbits.
+          # python -m zipfile verliert die Ausführungsbits, sdkmanager wäre
+          # sonst "Permission denied".
           chmod -R +x "$SDK/cmdline-tools/latest/bin"
           SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
@@ -55,18 +67,7 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           ls "$SDK/build-tools" "$SDK/platforms"
 
-      - name: Bubblewrap installieren
-        run: npm install -g @bubblewrap/cli@1.28.0
-
-      - name: Signaturschlüssel wiederherstellen
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          mkdir -p "$HOME/keys"
-          echo "$KEYSTORE_B64" | base64 -d > "$HOME/keys/app.keystore"
-          ls -la "$HOME/keys"
-
-      - name: Version aus dem Tag
+      - name: Version setzen
         id: version
         run: |
           set -euo pipefail
@@ -75,58 +76,125 @@ jobs:
           else
             VERSION=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
           fi
-          CODE=$(python3 -c "import sys;t=[int(x) for x in (sys.argv[1].split('.')+['0','0'])[:3]];print(t[0]*10000+t[1]*100+t[2])" "$VERSION")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Version $VERSION (#$CODE)"
+          python3 - "$VERSION" <<'PYVER'
+          import json, re, sys
+          version = sys.argv[1]
+          teile = [int(x) for x in (version.split(".") + ["0", "0"])[:3]]
+          code = teile[0] * 10000 + teile[1] * 100 + teile[2]
+
+          pfad = "twa/app/build.gradle"
+          text = open(pfad).read()
+          text = re.sub(r'versionCode \d+', f'versionCode {code}', text, count=1)
+          text = re.sub(r'versionName "[^"]*"', f'versionName "{version}"', text, count=1)
+          open(pfad, "w").write(text)
+
+          manifest = "twa/twa-manifest.json"
+          with open(manifest) as f:
+              daten = json.load(f)
+          daten["appVersionName"] = version
+          daten["appVersionCode"] = code
+          with open(manifest, "w") as f:
+              json.dump(daten, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print("versionName", version, "versionCode", code)
+          PYVER
+
+      - name: Keystore bereitstellen
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/keys"
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$HOME/keys/app.keystore"
+            if [ ! -s "$HOME/keys/app.keystore" ]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 ist gesetzt, ergibt aber eine leere Datei."
+              exit 1
+            fi
+            echo "alias=sarkei" >> "$GITHUB_OUTPUT"
+            echo "signiert=true" >> "$GITHUB_OUTPUT"
+            echo "pass=${KEYSTORE_PASS}" >> "$GITHUB_OUTPUT"
+            echo "Release-Schlüssel geladen."
+          else
+            PASS=$(openssl rand -hex 12)
+            keytool -genkeypair \
+              -keystore "$HOME/keys/app.keystore" -alias debug \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=MitFahr Debug, O=Sarkei, C=DE" > /dev/null 2>&1
+            echo "alias=debug" >> "$GITHUB_OUTPUT"
+            echo "signiert=false" >> "$GITHUB_OUTPUT"
+            echo "pass=$PASS" >> "$GITHUB_OUTPUT"
+            echo "::warning::Kein ANDROID_KEYSTORE_BASE64 hinterlegt - APK nur mit Wegwerfschluessel."
+          fi
 
       - name: APK bauen
-        env:
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        working-directory: twa
         run: |
           set -euo pipefail
-          cd twa
-          # `yes` beantwortet die Rückfragen von bubblewrap (Projekt neu erzeugen,
-          # Lizenzen). Ohne diesen Zulauf bleibt der Lauf bei "regenerate your
-          # project? (Y/n)" stehen und endet mit Exit 1.
-          yes | bubblewrap build \
-            --skipPwaValidation \
-            --signingKeyPath "$HOME/keys/app.keystore" \
-            --signingKeyAlias sarkei \
-            --keystorePassword "$KS_PASS" \
-            --keyPassword "$KS_PASS" \
-            --versionName "${{ steps.version.outputs.version }}" \
-            --versionCode "${{ steps.version.outputs.code }}"
-          ls -la *.apk
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          ls -la app/build/outputs/apk/release/
 
-      - name: APK umbenennen
-        id: benennen
+      - name: Signieren
+        id: signieren
+        env:
+          KS_PASS: ${{ steps.key.outputs.pass }}
+          KS_ALIAS: ${{ steps.key.outputs.alias }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          cd twa
-          APK=$(ls -t *.apk | head -1)
-          ZIEL="MitFahr-${{ steps.version.outputs.version }}.apk"
-          mv "$APK" "$ZIEL"
-          echo "datei=$ZIEL" >> "$GITHUB_OUTPUT"
-          echo "APK: $ZIEL ($(stat -c%s "$ZIEL") Bytes)"
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          UNSIGNED=$(ls twa/app/build/outputs/apk/release/*-unsigned.apk | head -1)
+          ZIEL="twa/MitFahr-${VERSION}.apk"
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" /tmp/aligned.apk
+          "$BT/apksigner" sign \
+            --ks "$HOME/keys/app.keystore" \
+            --ks-key-alias "$KS_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KS_PASS" \
+            --out "$ZIEL" /tmp/aligned.apk
+          "$BT/apksigner" verify --print-certs "$ZIEL" | head -4
+          echo "datei=$(basename "$ZIEL")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: twa/${{ steps.benennen.outputs.datei }}
+          path: twa/MitFahr-*.apk
+          if-no-files-found: error
 
       - name: Ans Release hängen
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: twa/${{ steps.benennen.outputs.datei }}
+          files: twa/MitFahr-*.apk
           name: ${{ github.ref_name }}
           body: |
-            Installierbare Android-App (TWA) für MitFahr.
+            Installierbare Android-App (TWA) für MitFahr — Fahrten, Kosten,
+            Zahlungen und Personen auf dem Handy.
 
             1. APK herunterladen
             2. Öffnen -> "Installation aus unbekannter Quelle zulassen"
-            3. App startet wie die Website, ohne Adressleiste
+            3. Nach der Installation: Profil -> App-Fassung zeigt, was läuft
 
-            Nach jedem Update dieselbe APK neu installieren — der Signaturschlüssel
-            bleibt gleich, deshalb funktioniert das ohne Deinstallation.
+            Die App sieht selbst auf GitHub nach, wenn eine neuere Fassung
+            bereitliegt, und meldet es. Deine Daten bleiben beim Update.
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            echo "### Android-APK"
+            echo ""
+            echo "Datei: \`${{ steps.signieren.outputs.datei }}\`"
+            echo ""
+            if [ "${{ steps.key.outputs.signiert }}" = "true" ]; then
+              echo "Signiert mit dem Release-Schlüssel — Updates über die alte Installation möglich."
+            else
+              echo "Nur Wegwerfschlüssel: installierbar, aber nicht update-fähig."
+            fi
+            echo "VersionCode aus dem Tag, Projektstand: \`twa/app\`."
+          } >> "$GITHUB_STEP_SUMMARY"

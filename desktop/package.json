@@ -1,7 +1,7 @@
 {
   "name": "mitfahr",
   "productName": "MitFahr",
-  "version": "1.0.1",
+  "version": "2.0.1",
   "description": "MitFahr als Windows-Anwendung",
   "main": "main.js",
   "author": {

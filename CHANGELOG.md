@@ -4,6 +4,22 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.0.1] — 12.12.2026
+
+### Behoben
+- Android-APK baut wieder. In `twa/` liegt jetzt das vollständige Gradle-Projekt
+  (Gerüst, Symbole, Splash, Update-Fenster); der Workflow baut es mit Gradle und
+  signiert mit `apksigner`, statt `bubblewrap` interaktiv nach Version und
+  Signatur zu fragen. Genau dort brach 2.0.0 ohne APK ab.
+- Windows-Workflow ergänzt: Installer und Portable liegen wieder am Release,
+  damit die Downloads-Seite beide Knöpfe zeigt.
+
+### Hinzugefügt
+- Selbst-Update in der App: sie sieht auf GitHub nach einer neueren Fassung,
+  meldet sie und übergibt die APK dem Installer (`mitfahr://update`).
+- Signiert mit dem gemeinsamen Release-Schlüssel (84:DE…) — Fingerprint steht
+  auch in `assetlinks.json`, damit die App ohne Adressleiste läuft.
+
 ## [2.0.0] — 12.12.2026
 
 ### Geändert

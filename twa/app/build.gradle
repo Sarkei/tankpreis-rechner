@@ -1,0 +1,75 @@
+/*
+ * MitFahr als Trusted Web Activity.
+ *
+ * Bewusst ein eingechecktes Gradle-Projekt statt `bubblewrap build`: das
+ * Geruest steht, die CI baut nur noch. Version kommt aus dem Tag und wird in
+ * `.github/workflows/android.yml` hier eingesetzt — deshalb die Muster
+ * `versionCode <zahl>` und `versionName "<text>"` unveraendert lassen.
+ */
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdkVersion 36
+    namespace "com.sarkei.mitfahr"
+
+    defaultConfig {
+        applicationId "com.sarkei.mitfahr"
+        minSdkVersion 24
+        targetSdkVersion 36
+        versionCode 20001
+        versionName "2.0.1"
+
+        resValue "string", "appName", "MitFahr"
+        resValue "string", "launcherName", "MitFahr"
+        resValue "string", "launchUrl", "https://mitfahr.nas-timgreen.com/"
+        resValue "string", "webManifestUrl", "https://mitfahr.nas-timgreen.com/manifest.webmanifest"
+        resValue "string", "fullScopeUrl", "https://mitfahr.nas-timgreen.com/"
+        resValue "string", "hostName", "mitfahr.nas-timgreen.com"
+
+        resValue "color", "colorPrimary", "#0d1416"
+        resValue "color", "colorPrimaryDark", "#0d1416"
+        resValue "color", "navigationColor", "#0d1416"
+        resValue "color", "navigationColorDark", "#0d1416"
+        resValue "color", "navigationDividerColor", "#2c2c2c"
+        resValue "color", "navigationDividerColorDark", "#2c2c2c"
+        resValue "color", "backgroundColor", "#0d1416"
+
+        resValue "string", "providerAuthority", "com.sarkei.mitfahr.fileprovider"
+        resValue "bool", "enableNotification", "true"
+
+        resValue "integer", "splashScreenFadeOutDuration", "300"
+        resValue "string", "generatorApp", "bubblewrap-cli"
+        resValue "string", "fallbackType", "customtabs"
+        resValue "bool", "enableSiteSettingsShortcut", "true"
+        resValue "string", "orientation", "portrait-primary"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+        }
+        debug {
+            /* Eigene Paketkennung fuer Probebauten; der FileProvider-Name ist
+               global vergeben und muss deshalb mitwandern. */
+            applicationIdSuffix ".probe"
+            resValue "string", "providerAuthority", "com.sarkei.mitfahr.probe.fileprovider"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    implementation 'androidx.core:core:1.13.1'
+}
