@@ -1,16 +1,29 @@
 name: Android-APK
 
 # Baut bei jedem Tag v* eine installierbare APK und hängt sie ans Release.
-# Manuell über "Run workflow" ebenfalls möglich (ohne Release, nur Artifact).
+# Manuell über "Run workflow" ebenfalls möglich (dann nur Artefakt).
+#
+# Warum so umständlich: In `twa/` liegt nur das Manifest, kein Gradle-Projekt.
+# `bubblewrap build` erzeugt es bei jedem Lauf neu und fragt dabei interaktiv
+# (SDK-Pfad, Projekt neu erzeugen, Signatur). In der CI muss jede Frage eine
+# Antwort haben, sonst bricht der Lauf genau dort ab — so ist 2.0.0 ohne APK
+# geblieben. Deshalb: SDK samt Lizenzen vorbereiten, Fragen mit `yes` beantworten,
+# Version aus dem Tag, Signatur explizit.
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
+# Ohne diesen Block hat GITHUB_TOKEN nur Leserecht und "Ans Release hängen"
+# scheitert mit 403 — der Build läuft durch, die APK fehlt aber am Release.
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -23,14 +36,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Android-SDK bereitstellen
+        run: |
+          set -euo pipefail
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline.zip \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          python3 -m zipfile -e /tmp/cmdline.zip "$SDK/cmdline-tools"
+          rm -rf "$SDK/cmdline-tools/latest"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          # python -m zipfile verliert die Ausführungsbits.
+          chmod -R +x "$SDK/cmdline-tools/latest/bin"
+          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDKM" --sdk_root="$SDK" "platform-tools" "build-tools;36.0.0" "platforms;android-36" > /dev/null
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK/build-tools" "$SDK/platforms"
+
       - name: Bubblewrap installieren
         run: npm install -g @bubblewrap/cli@1.28.0
-
-      - name: Android SDK bereitstellen
-        run: |
-          # Bubblewrap fragt beim ersten Lauf nach dem SDK-Pfad; die Umgebungs-
-          # variable ersetzt die Rückfrage.
-          yes | bubblewrap doctor || true
 
       - name: Signaturschlüssel wiederherstellen
         env:
@@ -40,27 +66,46 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$HOME/keys/app.keystore"
           ls -la "$HOME/keys"
 
+      - name: Version aus dem Tag
+        id: version
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
+          fi
+          CODE=$(python3 -c "import sys;t=[int(x) for x in (sys.argv[1].split('.')+['0','0'])[:3]];print(t[0]*10000+t[1]*100+t[2])" "$VERSION")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION (#$CODE)"
+
       - name: APK bauen
         env:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
           set -euo pipefail
           cd twa
-          bubblewrap build \
+          # `yes` beantwortet die Rückfragen von bubblewrap (Projekt neu erzeugen,
+          # Lizenzen). Ohne diesen Zulauf bleibt der Lauf bei "regenerate your
+          # project? (Y/n)" stehen und endet mit Exit 1.
+          yes | bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath "$HOME/keys/app.keystore" \
             --signingKeyAlias sarkei \
             --keystorePassword "$KS_PASS" \
             --keyPassword "$KS_PASS" \
-            --versionName "${GITHUB_REF_NAME#v}" || {
-              echo "Erster Versuch fehlgeschlagen - Log siehe oben"; exit 1; }
+            --versionName "${{ steps.version.outputs.version }}" \
+            --versionCode "${{ steps.version.outputs.code }}"
+          ls -la *.apk
 
       - name: APK umbenennen
         id: benennen
         run: |
+          set -euo pipefail
           cd twa
           APK=$(ls -t *.apk | head -1)
-          ZIEL="MitFahr-${GITHUB_REF_NAME:-manuell}.apk"
+          ZIEL="MitFahr-${{ steps.version.outputs.version }}.apk"
           mv "$APK" "$ZIEL"
           echo "datei=$ZIEL" >> "$GITHUB_OUTPUT"
           echo "APK: $ZIEL ($(stat -c%s "$ZIEL") Bytes)"
