@@ -822,3 +822,20 @@
   cursor: pointer;
 }
 .leer-filter__reset:hover { border-color: var(--accent); color: var(--accent); }
+
+/* --- Navigation am Handy: vier Ziele müssen in 390 px passen -------------- */
+/* Im Gerüst sind die Punkte inhaltsbreit; bei vier Zielen schiebt das den
+   letzten Punkt aus dem Bild. Teilen statt schieben. */
+@media (max-width: 767px) {
+  .app-mobile-nav .app-nav-item {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 9px 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+
+/* Fußleiste unten halten, auch wenn eine Seite kurz ist. */
+.app { display: flex; flex-direction: column; }
+.app > main { flex: 1 0 auto; }

@@ -19,6 +19,10 @@ set -euo pipefail
 
 COMPOSE_DIR="${COMPOSE_DIR:-/volume1/docker/compose_files/tankpreis_rechner}"
 SOURCE_DIR="${SOURCE_DIR:-/volume1/docker/compose_files/tankpreis_rechner}"
+
+# Im Agent-Container ist /volume1 nicht sichtbar, dort liegt es unter /host.
+[ -d "$COMPOSE_DIR" ] || COMPOSE_DIR="/host/compose_files/tankpreis_rechner"
+[ -d "$SOURCE_DIR" ] || SOURCE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="${IMAGE:-tankpreis_rechner-mitfahr-io:latest}"
 HEALTH_URL="${HEALTH_URL:-https://mitfahr.nas-timgreen.com/api/version}"
 

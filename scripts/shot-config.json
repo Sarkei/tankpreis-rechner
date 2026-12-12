@@ -1,0 +1,15 @@
+{
+  "basis": "https://mitfahr.nas-timgreen.com",
+  "aus": "docs/bilder",
+  "themeSchluessel": "design.theme",
+  "login": { "pfad": "/api/auth/demo", "methode": "GET" },
+  "faelle": [
+    { "name": "fahrten-mobil-hell", "pfad": "/", "mobil": true, "schema": "light" },
+    { "name": "fahrten-mobil-dunkel", "pfad": "/", "mobil": true, "schema": "dark" },
+    { "name": "fahrten-desktop-hell", "pfad": "/", "mobil": false, "schema": "light" },
+    { "name": "zahlungen-desktop-dunkel", "pfad": "/", "mobil": false, "schema": "dark", "klicks": ["Zahlungen"] },
+    { "name": "personen-mobil-dunkel", "pfad": "/", "mobil": true, "schema": "dark", "klicks": ["Personen"] },
+    { "name": "konto-mobil-hell", "pfad": "/", "mobil": true, "schema": "light", "klicks": ["Konto"] },
+    { "name": "anmeldung-mobil-hell", "pfad": "/", "mobil": true, "schema": "light", "ohneLogin": true }
+  ]
+}
