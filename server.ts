@@ -622,7 +622,26 @@ async function startServer() {
   // ── Frontend (Produktion) ─────────────────────────────────────────────────
   const distDir = path.join(__dirname, "dist");
   if (fs.existsSync(distDir)) {
-    app.use(express.static(distDir, { maxAge: "1h", index: false }));
+    app.use(
+    express.static(distDir, {
+      index: false,
+      /*
+       * Vite hängt einen Inhalts-Hash an jeden Bundle-Namen. Diese Dateien können
+       * deshalb ein Jahr im Browser bleiben, ohne je zu veralten. Alles andere
+       * (Icons, Manifest, Service Worker) wird bei jedem Aufruf geprüft.
+       */
+      setHeaders: (res, datei) => {
+        if (/(^|[\\/])assets[\\/]/.test(datei)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (/(^|[\/])(fonts|icons)[\/]/.test(datei) || /\.(png|webp|svg|ico)$/i.test(datei)) {
+          /* Schrift und Symbole: kein Hash, aber praktisch unveraendert. */
+          res.setHeader("Cache-Control", "public, max-age=2592000");
+        } else {
+          res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+        }
+      },
+    }),
+  );
 
     /*
      * Domain-Verifikation fuer die Android-App (TWA). Vor dem Catch-all, sonst
