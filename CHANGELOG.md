@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.0.3] — 13.12.2026
+
+### Geändert
+- Untere Leiste am Handy als schwebende Pille wie in Fitness, Meal und Eishockey
+  (12 px Randabstand, deckende Fläche, 1-px-Kante, weicher Schatten, aktive Zelle als
+  Fläche); die Fußzeile endet darüber statt darunter.
+
 ## [2.0.2] — 12.12.2026
 
 ### Geändert
