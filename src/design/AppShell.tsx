@@ -29,7 +29,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 
-export type Punkt = { id: string; label: string; icon?: ReactNode };
+export type Punkt = { id: string; label: string; kurz?: string; icon?: ReactNode };
 
 export type AppShellProps = {
   /** Name in der Marke (z. B. „Fitness") */
@@ -152,22 +152,26 @@ export function AppShell({
           </div>
         </div>
 
-        {/* Mobil: gleiche Punkte unter der Kopfzeile */}
-        <nav className="app-container app-mobile-nav" aria-label={`${name} Bereiche`}>
+      </header>
+
+      <main className="app-container app-inhalt">{children}</main>
+
+      <nav className="app-tabbar" aria-label={`${name} Bereiche`}>
+        <div className="app-tabbar__row">
           {punkte.map((p) => (
             <button
               key={p.id}
-              className={`app-nav-item${p.id === aktiv ? ' is-active' : ''}`}
+              type="button"
+              className={`app-tabbar__item${p.id === aktiv ? ' is-active' : ''}`}
               onClick={() => onNavigate(p.id)}
+              aria-current={p.id === aktiv ? 'page' : undefined}
             >
-              {p.icon}
-              {p.label}
+              <span className="app-tabbar__icon">{p.icon}</span>
+              <span className="app-tabbar__text">{p.kurz ?? p.label}</span>
             </button>
           ))}
-        </nav>
-      </header>
-
-      <main className="app-container">{children}</main>
+        </div>
+      </nav>
 
       {!ohneFuss && (
         <footer className="app-footer">
