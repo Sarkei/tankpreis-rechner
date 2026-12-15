@@ -73,7 +73,7 @@ jobs:
           echo "setup=dist/MitFahr-Setup-$V.exe" >> "$GITHUB_OUTPUT"
           echo "portabel=dist/MitFahr-Portable-$V.exe" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-exe
           path: |
