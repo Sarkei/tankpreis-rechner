@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.1.0] — 21.12.2026
+
+### Geändert
+- **Hell ist der Startzustand**, dunkel bleibt über die Einstellung wählbar und dauerhaft
+  gespeichert (Design-Regel von Tim, einheitlich über alle Apps; vorher dunkel als Standard).
+  theme-color folgt dem neuen Standard, ohne Aufblitzen beim Laden.
+
 ## [2.0.3] — 13.12.2026
 
 ### Geändert

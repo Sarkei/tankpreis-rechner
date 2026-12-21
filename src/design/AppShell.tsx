@@ -62,11 +62,11 @@ export type AppShellProps = {
  * sonst blitzt beim Laden kurz das helle Design auf (Tim hat genau das zurückgemeldet).
  */
 export function useTheme(schluessel = 'design.theme') {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
     const gespeichert = localStorage.getItem(schluessel);
-    const start = gespeichert === 'light' ? 'light' : 'dark';
+    const start = gespeichert === 'dark' ? 'dark' : 'light';
     setTheme(start);
     document.documentElement.setAttribute('data-theme', start);
   }, [schluessel]);
@@ -128,6 +128,7 @@ export function AppShell({
                 onClick={() => onNavigate(p.id)}
                 aria-current={p.id === aktiv ? 'page' : undefined}
               >
+
                 {p.icon}
                 {p.label}
               </button>
